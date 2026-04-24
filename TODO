@@ -4,7 +4,7 @@
 [ ] - Cretae a PUT route to reset a game if user want to start from the beginning
 [ ] - Create a GET route to get info about bot movement
 [ ] - Create a POST route for purchasing a hint from a tori 
-[ ] - Create a 3D model with airpoirt points on a world map that are clickable (Three.js library is good for this)
+[x] - Create a 3D model with airpoirt points on a world map that are clickable (Three.js library is good for this)
 [ ] - Change HTML title in real time to the text that represent the current game progress   
 [ ] - Use "Axios" library to send requests to the backend
 [ ] - Add assets (images of characters, and etc.)

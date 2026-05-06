@@ -1,0 +1,241 @@
+tori-win-page,
+tori-game-over-page {
+  display: block;
+  height: 100vh;
+  width: 100vw;
+  animation: tori-ending-fade-in 1.4s ease-out;
+}
+
+body::before,
+body::after {
+  display: none;
+}
+
+tori-win-page .tori-scene-dim,
+tori-game-over-page .tori-scene-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+tori-win-page .tori-scene-dim.visible,
+tori-game-over-page .tori-scene-dim.visible {
+  opacity: 1;
+}
+
+tori-win-page .tori-ending-bgm,
+tori-game-over-page .tori-ending-bgm {
+  display: none;
+}
+
+tori-win-page .tori-ending-actions,
+tori-game-over-page .tori-ending-actions {
+  position: absolute;
+  bottom: 6vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 11;
+  display: flex;
+  gap: 0.8rem;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+tori-win-page .tori-ending-actions.visible,
+tori-game-over-page .tori-ending-actions.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+tori-win-page .tori-ending-btn,
+tori-game-over-page .tori-ending-btn {
+  padding: 0.6rem 1.6rem;
+  font-family: "Cinzel", "Georgia", serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f5e6c8;
+  background: #0c1726;
+  border: 1px solid rgba(245, 230, 200, 0.5);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+tori-win-page .tori-ending-btn:hover,
+tori-game-over-page .tori-ending-btn:hover {
+  background: #14253a;
+  border-color: #f5e6c8;
+  transform: translateY(-1px);
+}
+
+tori-game-over-page .tori-horror-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(120, 0, 0, 0.18) 0%,
+    rgba(160, 0, 0, 0.55) 75%,
+    rgba(60, 0, 0, 0.85) 100%
+  );
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+tori-game-over-page .tori-horror-overlay.active {
+  opacity: 1;
+}
+
+tori-game-over-page .tori-horror-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 300px 300px;
+  mix-blend-mode: overlay;
+  transition: opacity 0.4s ease;
+  animation: tori-horror-grain-shift 0.18s steps(2) infinite;
+}
+
+tori-game-over-page .tori-horror-grain.active {
+  opacity: 0.7;
+}
+
+tori-game-over-page.tori-horror-shake tori-vn-scene {
+  animation: tori-horror-shake 0.32s linear infinite;
+}
+
+tori-game-over-page .tori-scene-blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+tori-game-over-page .tori-scene-blackout.active {
+  opacity: 1;
+}
+
+tori-game-over-page .tori-punch-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: rgba(220, 30, 30, 0.92);
+  opacity: 0;
+  transition: opacity 0.05s linear;
+}
+
+tori-game-over-page .tori-punch-flash.active {
+  opacity: 1;
+}
+
+tori-game-over-page .tori-final-blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+tori-game-over-page .tori-final-blackout.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+tori-game-over-page .tori-credits {
+  text-align: center;
+  font-family: "Cormorant Garamond", "Georgia", serif;
+  color: rgba(245, 230, 200, 0.85);
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  padding: 0 2rem;
+}
+
+tori-game-over-page .tori-final-blackout.show-credits .tori-credits {
+  opacity: 1;
+}
+
+tori-game-over-page .tori-credits h1 {
+  margin: 0 0 1.5rem;
+  font-family: "Cinzel", "Georgia", serif;
+  font-size: 2rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #f5e6c8;
+}
+
+tori-game-over-page .tori-credits-line {
+  margin: 0.35rem 0;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+}
+
+tori-game-over-page .tori-credits-tag {
+  margin: 1.8rem 0 1.4rem;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: rgba(220, 100, 100, 0.85);
+  letter-spacing: 0.1em;
+}
+
+tori-game-over-page .tori-credits-exit {
+  padding: 0.6rem 1.8rem;
+  font-family: "Cinzel", "Georgia", serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f5e6c8;
+  background: transparent;
+  border: 1px solid rgba(245, 230, 200, 0.4);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+tori-game-over-page .tori-credits-exit:hover {
+  background: rgba(245, 230, 200, 0.08);
+  border-color: #f5e6c8;
+}
+
+tori-game-over-page .tori-credits-exit:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@keyframes tori-horror-grain-shift {
+  0% { background-position: 0 0; }
+  50% { background-position: 100px 60px; }
+  100% { background-position: -50px 80px; }
+}
+
+@keyframes tori-horror-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-3px, 2px); }
+  40% { transform: translate(2px, -2px); }
+  60% { transform: translate(-2px, -3px); }
+  80% { transform: translate(3px, 1px); }
+}
+
+@keyframes tori-ending-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

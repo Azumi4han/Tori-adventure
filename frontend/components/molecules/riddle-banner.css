@@ -1,0 +1,36 @@
+tori-riddle-banner {
+  position: fixed;
+  top: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  pointer-events: none;
+  width: min(620px, 72vw);
+  font-family: var(--font-body);
+  color: var(--c-ink);
+}
+
+tori-riddle-banner .riddle-card {
+  padding: 0.85rem 1.4rem;
+  background: #0c1726;
+  border: 1px solid var(--c-accent-soft);
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+tori-riddle-banner .riddle-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+tori-riddle-banner .riddle-text {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}

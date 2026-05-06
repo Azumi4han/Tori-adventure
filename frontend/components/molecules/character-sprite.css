@@ -6,7 +6,40 @@ tori-character-sprite {
   pointer-events: none;
   z-index: 5;
   display: block;
-  animation: tori-sprite-fade-in 1.2s ease-out;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+tori-character-sprite[position="left"] {
+  left: 6%;
+  right: auto;
+}
+
+tori-character-sprite.duo {
+  height: 102vh;
+  bottom: -10vh;
+}
+
+tori-character-sprite.duo[position="left"] {
+  left: 2%;
+}
+
+tori-character-sprite.duo[position="right"] {
+  right: 2%;
+}
+
+tori-character-sprite[character="lumi"] {
+  height: 92vh;
+  bottom: -6vh;
+}
+
+tori-character-sprite.duo[character="lumi"] {
+  height: 80vh;
+  bottom: -3vh;
+}
+
+tori-character-sprite.inactive {
+  opacity: 0;
 }
 
 tori-character-sprite img {
@@ -15,17 +48,17 @@ tori-character-sprite img {
   right: 0;
   height: 100%;
   width: auto;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.35s ease, filter 0.5s ease;
   filter: drop-shadow(0 8px 30px rgba(0, 0, 0, 0.5));
 }
 
-@keyframes tori-sprite-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+tori-character-sprite[position="left"] img {
+  left: 0;
+  right: auto;
+}
+
+tori-character-sprite.muted img {
+  filter: brightness(0.5) saturate(0.85) drop-shadow(0 8px 30px rgba(0, 0, 0, 0.5));
 }
 
 @media (max-width: 700px) {
@@ -33,5 +66,9 @@ tori-character-sprite img {
     height: 95vh;
     right: 3%;
     bottom: -14vh;
+  }
+  tori-character-sprite.duo {
+    height: 80vh;
+    bottom: -8vh;
   }
 }

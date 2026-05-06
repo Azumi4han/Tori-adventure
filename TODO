@@ -1,22 +1,27 @@
-[x]- Create a POST route to accept a username, return 200 with game data if user exists otherwise 404 (Not found)
+[x] - Create a POST route to accept a username, return 200 with game data if user exists otherwise 404 (Not found)
+        (POST /login returns {player_id, new_player}; saves are fetched separately via GET /saves/<player_id>)
 [x] - Create a GET route to send a current game progress data to the frontend, for authentication data, frontend will send a "username"
-[x] - Create a GET route to send a result of the game (for example who won and who loss)
-[x] - Cretae a PUT route to reset a game if user want to start from the beginning
-[x] - Create a GET route to get info about bot movement
-[ ] - Create a POST route for purchasing a hint from a tori 
-[ ] - Create a 3D model with airpoirt points on a world map that are clickable (Three.js library is good for this)
-[ ] - Change HTML title in real time to the text that represent the current game progress   
-[ ] - Use "Axios" library to send requests to the backend
-[ ] - Add assets (images of characters, and etc.)
-[ ] - Add short and simple dialogs
+        (GET /saves/<player_id> returns up to 3 most recent saves)
+[ ] - Create a GET route to send a result of the game (for example who won and who loss)
+[ ] - Cretae a PUT route to reset a game if user want to start from the beginning
+        (reset_game function exists in flight_db.py but no route is exposed yet)
+[ ] - Create a GET route to get info about bot movement
+[ ] - Create a POST route for purchasing a hint from a tori
+        (frontend shop page is built and stubbed; just needs the backend route + wiring)
+[x] - Create a 3D model with airpoirt points on a world map that are clickable (Three.js library is good for this)
+[x] - Add assets (images of characters, and etc.)
+        (Tori default/happy/angry/empty, Lumi smile/confused/cry, Merchant)
+[x] - Add short and simple dialogs
+        (intro, win, game-over all wired with VN-style typewriter dialogue)
 [ ] - Add a skip button to skip dialogs (for presentation and overall)
+        (skip button removed by design — Esc still finishes the intro instantly)
 [ ] - Add loading, circle or image it doesn't matter
 [x] - Update requirements.txt for easy to install all required libraries for a backend server
 [ ] - Update README.md when the project is done
 [ ] - Add a timer for each answer
 
 
-Additional 
+Additional
 [ ] - Add English and Finnish language support
 [ ] - confetti after wining
-[ ] - Add a clock to see a current time of the place where is the airport 
+[ ] - Add a clock to see a current time of the place where is the airport

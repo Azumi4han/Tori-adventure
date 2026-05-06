@@ -52,6 +52,10 @@ tori-modal .actions {
   justify-content: flex-end;
 }
 
+tori-modal[locked] .actions {
+  display: none;
+}
+
 @keyframes tori-modal-fade {
   from {
     opacity: 0;

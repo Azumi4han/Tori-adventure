@@ -5,7 +5,7 @@ def initialize_db():
     conn = get_connection()
     cursor = conn.cursor()
 
-    # Initialize player table 
+    # Initialize player table
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS player (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -27,6 +27,24 @@ def initialize_db():
             CONSTRAINT fk_game_player FOREIGN KEY (player_id) REFERENCES player(id)
         )
     """)
+
+    cursor.execute(
+        """
+        SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'game'
+          AND COLUMN_NAME = 'last_played'
+        """
+    )
+    if cursor.fetchone()[0] == 0:
+        cursor.execute(
+            """
+            ALTER TABLE game
+            ADD COLUMN last_played DATETIME
+                DEFAULT CURRENT_TIMESTAMP
+                ON UPDATE CURRENT_TIMESTAMP
+            """
+        )
 
     conn.commit()
     cursor.close()
@@ -93,6 +111,18 @@ def get_player_id(username):
     cur.close()
     return row[0] if row else None
 
+def _row_to_dict(row):
+    return {
+        "id": row.id,
+        "co2_consumed": row.co2_consumed,
+        "co2_budget": row.co2_budget,
+        "airplane_budget": row.airplane_budget,
+        "total_points": row.total_points,
+        "location": row.location,
+        "last_played": row.last_played.isoformat() if row.last_played else None,
+    }
+
+
 def get_latest_game(player_id):
     """Get the latest game by player id"""
     conn = get_connection()
@@ -104,7 +134,19 @@ def get_latest_game(player_id):
     )
     row = cur.fetchone()
     cur.close()
-    return row
+    conn.close()
+    return _row_to_dict(row) if row else None
+
+
+def get_save_count(player_id):
+    """Number of saves a player currently has."""
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT COUNT(*) FROM game WHERE player_id = %s", (player_id,))
+    count = cur.fetchone()[0]
+    cur.close()
+    conn.close()
+    return count
 
 def save_game(game_id, location, co2_consumed, airplane_budget, total_points):
     """Save game according to the table.png"""
@@ -142,12 +184,12 @@ def get_loaded_games(player_id):
     cur.execute(
         "SELECT id, co2_consumed, co2_budget, airplane_budget, total_points, location, last_played "
         "FROM game WHERE player_id = %s ORDER BY id DESC LIMIT 3",
-        (player_id,),        
-
+        (player_id,),
     )
     rows = cur.fetchall()
     cur.close()
-    return rows
+    conn.close()
+    return [_row_to_dict(r) for r in rows]
 
 def delete_game(game_id):
     """Delete a save slot"""
@@ -170,3 +212,13 @@ def get_game_by_id(game_id):
     if row:
         return {"id": row[0], "co2_consumed": row[1], "co2_budget": row[2], "airplane_budget": row[3], "total_points": row[4], "location": row[5]}
     
+
+def delete_player(player_id):
+    """Delete a player and every save attached to them."""
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM game WHERE player_id = %s", (player_id,))
+    cur.execute("DELETE FROM player WHERE id = %s", (player_id,))
+    conn.commit()
+    cur.close()
+    conn.close()

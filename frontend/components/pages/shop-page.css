@@ -1,0 +1,162 @@
+tori-shop-page {
+  display: block;
+  height: 100vh;
+  width: 100vw;
+  animation: tori-shop-fade-in 0.9s ease-out;
+}
+
+body::before,
+body::after {
+  display: none;
+}
+
+tori-shop-page .tori-scene-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  z-index: 8;
+  pointer-events: none;
+  opacity: 1;
+}
+
+tori-shop-page .tori-shop-bgm {
+  display: none;
+}
+
+tori-shop-page .tori-shop-card {
+  position: fixed;
+  top: 50%;
+  left: 8%;
+  transform: translateY(-50%);
+  z-index: 12;
+  width: min(440px, 50vw);
+  padding: 1.6rem 1.8rem;
+  font-family: "Cormorant Garamond", "Georgia", serif;
+  color: #f5e6c8;
+  background: #0c1726;
+  border: 1px solid rgba(230, 184, 92, 0.45);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+tori-shop-page .tori-shop-title {
+  margin: 0 0 0.6rem;
+  font-family: "Cinzel", "Georgia", serif;
+  font-size: 1.4rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e6b85c;
+  border-bottom: 1px solid rgba(230, 184, 92, 0.45);
+  padding-bottom: 0.45rem;
+}
+
+tori-shop-page .tori-shop-pitch {
+  margin: 0 0 1.1rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: rgba(245, 230, 200, 0.92);
+}
+
+tori-shop-page .tori-shop-stats {
+  margin: 0 0 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+tori-shop-page .tori-shop-stat {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+tori-shop-page .tori-shop-stat dt {
+  font-family: "Cinzel", "Georgia", serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e6b85c;
+}
+
+tori-shop-page .tori-shop-stat dd {
+  margin: 0;
+  font-size: 0.98rem;
+  color: #f5e6c8;
+}
+
+tori-shop-page .tori-shop-sub {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  color: rgba(245, 230, 200, 0.65);
+}
+
+tori-shop-page .tori-shop-feedback {
+  margin: 0 0 1rem;
+  min-height: 1.2em;
+  font-size: 0.95rem;
+  color: #e6b85c;
+  font-style: italic;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+tori-shop-page .tori-shop-feedback.visible {
+  opacity: 1;
+}
+
+tori-shop-page .tori-shop-actions {
+  display: flex;
+  gap: 0.7rem;
+  justify-content: flex-end;
+}
+
+tori-shop-page .tori-shop-btn {
+  padding: 0.55rem 1.4rem;
+  font-family: "Cinzel", "Georgia", serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f5e6c8;
+  background: transparent;
+  border: 1px solid rgba(245, 230, 200, 0.4);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+tori-shop-page .tori-shop-btn:hover:not(:disabled) {
+  background: rgba(245, 230, 200, 0.08);
+  border-color: #f5e6c8;
+  transform: translateY(-1px);
+}
+
+tori-shop-page .tori-shop-btn.primary {
+  background: rgba(230, 184, 92, 0.16);
+  border-color: rgba(230, 184, 92, 0.55);
+  color: #ffe8b8;
+}
+
+tori-shop-page .tori-shop-btn.primary:hover:not(:disabled) {
+  background: rgba(230, 184, 92, 0.32);
+  border-color: #e6b85c;
+}
+
+tori-shop-page .tori-shop-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@keyframes tori-shop-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 700px) {
+  tori-shop-page .tori-shop-card {
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 88vw;
+  }
+}

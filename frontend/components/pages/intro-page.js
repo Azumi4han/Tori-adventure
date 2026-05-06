@@ -3,65 +3,93 @@ import "../molecules/character-sprite.js";
 import "../organisms/vn-scene.js";
 
 const PAGES = [
-  [
-    { expression: "happy", text: "Hi there! I'm Tori — welcome to the airport!" },
-    {
-      expression: "happy",
-      text: "You'll play a game where you guess Scandinavian airports from Finnish riddles.",
-    },
-  ],
-  [
-    {
-      expression: "default",
-      text: "Each round I'll show you a riddle. Pick the right airport from four options.",
-    },
-    {
-      expression: "happy",
-      text: "Guess correctly and your plane reaches the answer using normal CO2.",
-    },
-    {
-      expression: "default",
-      text: "Guess wrong, and you'll burn extra CO2 detouring to the right airport. Watch out!",
-    },
-  ],
-  [
-    {
-      expression: "default",
-      text: "You start with a CO2 budget and a set number of flights. Run out of either, and the game ends.",
-    },
-    {
-      expression: "default",
-      text: "Every 10 kg of CO2 you spend earns you 1 coin in return.",
-    },
-  ],
-  [
-    {
-      expression: "happy",
-      text: "Stuck on a riddle? Fly to me at the Helsinki Tori — I sell hints for 50 coins each!",
-    },
-  ],
-  [
-    {
-      expression: "default",
-      text: "But beware, there's a bot competing for the highest score the entire flight!!!!",
-    },
-    {
-      expression: "happy",
-      text: "Beat the bot before your flights or CO2 run out, and victory is yours!",
-    },
-  ],
-  [
-    {
-      expression: "default",
-      text: "Now click the map to choose your starting airport. Good luck, pilot!",
-    },
-  ],
+  {
+    character: "tori",
+    expression: "happy",
+    lines: [
+      "Hi there, pilot! I'm Tori — welcome aboard!",
+      "We fly for the friendly side of the Nordic aviation market.",
+    ],
+  },
+  {
+    character: "tori",
+    expression: "default",
+    lines: [
+      "Each round I'll give you a riddle about a Nordic airport.",
+      "Click the airport on the map to lock in your answer.",
+    ],
+  },
+  {
+    character: "tori",
+    expression: "default",
+    lines: [
+      "Right answer: full points, your plane heads straight there.",
+      "Wrong answer: you detour to the real one — the further off you guessed, the more points and fuel you lose.",
+    ],
+  },
+  {
+    character: "tori",
+    expression: "happy",
+    lines: [
+      "Stuck on a riddle? Fly to me at the Helsinki Tori — I sell hints.",
+      "But it costs you a turn — you'll skip the next round to come pick one up.",
+    ],
+  },
+  {
+    character: "lumi",
+    expression: "smile",
+    lines: [
+      "Hmph! So you're the new pilot?",
+      "I'm Lumi. I fly for the rival airline — and I don't miss.",
+    ],
+  },
+  {
+    cast: [
+      { character: "tori", expression: "default", position: "left" },
+      { character: "lumi", expression: "smile", position: "right" },
+    ],
+    speaker: "tori",
+    lines: [
+      "Lumi and I are competing for the Nordic skies. Whoever scores higher wins the market.",
+    ],
+  },
+  {
+    cast: [
+      { character: "tori", expression: "default", position: "left" },
+      { character: "lumi", expression: "smile", position: "right" },
+    ],
+    speaker: "lumi",
+    lines: ["Don't bother trying. The skies are mine — heh~"],
+  },
+  {
+    character: "tori",
+    expression: "happy",
+    lines: [
+      "Don't let her get to you, pilot. Beat her score before your turns run out and we win!",
+      "Now click the map to choose your starting airport. Good luck!",
+    ],
+  },
 ];
 
 const INTRO_FADE_IN = 1500;
 const PAGE_HIDE = 500;
 const PAGE_PAUSE = 420;
 const PAGE_FADE_IN_DELAY = 200;
+
+function normalizePage(page) {
+  if (page.cast) return page;
+  return {
+    cast: [
+      {
+        character: page.character,
+        expression: page.expression,
+        position: "right",
+      },
+    ],
+    speaker: page.character,
+    lines: page.lines,
+  };
+}
 
 class ToriIntroPage extends HTMLElement {
   connectedCallback() {
@@ -72,7 +100,8 @@ class ToriIntroPage extends HTMLElement {
     this._transitioning = true;
     this.innerHTML = `
       <tori-vn-scene background="helsinki_airport.png">
-        <tori-character-sprite character="tori" expression="default"></tori-character-sprite>
+        <tori-character-sprite class="slot-left inactive" position="left"></tori-character-sprite>
+        <tori-character-sprite class="slot-right inactive" position="right"></tori-character-sprite>
         <div class="tori-scene-dim"></div>
         <tori-dialog-box></tori-dialog-box>
       </tori-vn-scene>
@@ -80,7 +109,8 @@ class ToriIntroPage extends HTMLElement {
     `;
 
     this._scene = this.querySelector("tori-vn-scene");
-    this._sprite = this.querySelector("tori-character-sprite");
+    this._spriteLeft = this.querySelector(".slot-left");
+    this._spriteRight = this.querySelector(".slot-right");
     this._dim = this.querySelector(".tori-scene-dim");
     this._dialog = this.querySelector("tori-dialog-box");
     this._bgm = this.querySelector(".tori-intro-bgm");
@@ -88,12 +118,12 @@ class ToriIntroPage extends HTMLElement {
 
     this._tryPlayBgm();
 
+    this._applyPage(PAGES[0]);
+
     setTimeout(async () => {
-      const firstLine = PAGES[0][0];
-      this._sprite.setAttribute("expression", firstLine.expression);
       this._showPage();
       await this._sleep(PAGE_FADE_IN_DELAY);
-      await this._dialog.typeLine(firstLine.text, this._arrowFor(0, 0));
+      await this._dialog.typeLine(PAGES[0].lines[0], this._arrowFor(0, 0));
       this._transitioning = false;
     }, INTRO_FADE_IN);
 
@@ -144,7 +174,27 @@ class ToriIntroPage extends HTMLElement {
   }
 
   _arrowFor(pageIdx, lineIdx) {
-    return lineIdx === PAGES[pageIdx].length - 1 ? "page" : "next";
+    return lineIdx === PAGES[pageIdx].lines.length - 1 ? "page" : "next";
+  }
+
+  _applyPage(rawPage) {
+    const page = normalizePage(rawPage);
+    const isDuo = page.cast.length > 1;
+    const leftCast = page.cast.find((c) => c.position === "left");
+    const rightCast = page.cast.find((c) => c.position === "right");
+    this._applySlot(this._spriteLeft, leftCast, page.speaker, isDuo);
+    this._applySlot(this._spriteRight, rightCast, page.speaker, isDuo);
+  }
+
+  _applySlot(sprite, cast, speaker, isDuo) {
+    if (!cast) {
+      sprite.classList.add("inactive");
+      return;
+    }
+    sprite.classList.remove("inactive");
+    sprite.classList.toggle("duo", isDuo);
+    sprite.classList.toggle("muted", isDuo && cast.character !== speaker);
+    sprite.setSprite(cast.character, cast.expression);
   }
 
   async _next() {
@@ -159,13 +209,12 @@ class ToriIntroPage extends HTMLElement {
     this._transitioning = true;
 
     const page = PAGES[this._pageIdx];
-    const atPageEnd = this._lineIdx >= page.length - 1;
+    const atPageEnd = this._lineIdx >= page.lines.length - 1;
 
     if (!atPageEnd) {
       this._lineIdx++;
-      const line = page[this._lineIdx];
       await this._dialog.typeLine(
-        line.text,
+        page.lines[this._lineIdx],
         this._arrowFor(this._pageIdx, this._lineIdx),
       );
       this._transitioning = false;
@@ -182,14 +231,16 @@ class ToriIntroPage extends HTMLElement {
     }
 
     this._lineIdx = 0;
-    const firstLine = PAGES[this._pageIdx][0];
-    this._sprite.setAttribute("expression", firstLine.expression);
+    this._applyPage(PAGES[this._pageIdx]);
     await this._sleep(PAGE_PAUSE);
 
     this._dialog.clear();
     this._showPage();
     await this._sleep(PAGE_FADE_IN_DELAY);
-    await this._dialog.typeLine(firstLine.text, this._arrowFor(this._pageIdx, 0));
+    await this._dialog.typeLine(
+      PAGES[this._pageIdx].lines[0],
+      this._arrowFor(this._pageIdx, 0),
+    );
     this._transitioning = false;
   }
 

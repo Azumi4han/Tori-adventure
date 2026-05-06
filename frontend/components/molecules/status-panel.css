@@ -1,0 +1,65 @@
+tori-status-panel {
+  position: fixed;
+  top: 1.4rem;
+  left: 1.4rem;
+  z-index: 25;
+  pointer-events: none;
+  font-family: var(--font-body);
+  color: var(--c-ink);
+}
+
+tori-status-panel .status-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem 1.05rem;
+  min-width: 220px;
+  background: #0c1726;
+  border: 1px solid var(--c-accent-soft);
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+tori-status-panel .status-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 0.6rem;
+  align-items: baseline;
+  font-size: 0.94rem;
+}
+
+tori-status-panel .status-label {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+tori-status-panel .status-value {
+  text-align: right;
+  color: var(--c-ink);
+}
+
+tori-status-panel .fuel-row {
+  row-gap: 0.3rem;
+}
+
+tori-status-panel .fuel-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  background: rgba(245, 236, 208, 0.12);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+tori-status-panel .fuel-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--c-accent);
+  transition: width 0.5s ease;
+}
+
+tori-status-panel .location-value {
+  font-style: italic;
+}

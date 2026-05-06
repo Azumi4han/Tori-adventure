@@ -38,7 +38,7 @@ const fillLight = new THREE.PointLight(0x88aaff, 1.1, 2);
 fillLight.position.set(0, -5, 5);
 scene.add(fillLight);
 
-const mapImageUrl = '/frontend/images/sweden.jpg';
+const mapImageUrl = '../images/sweden.jpg';
 const textureLoader = new THREE.TextureLoader();
 const mapTexture = textureLoader.load(mapImageUrl);
 mapTexture.colorSpace = THREE.SRGBColorSpace;
@@ -73,26 +73,98 @@ const mapGroup = new THREE.Group();
 mapGroup.add(terrainMap);
 scene.add(mapGroup);
 
+
+function createFlightArc(start, end, color = 0xff4444, height = 0.75, thickness = 0.019) {
+    const startPoint = new THREE.Vector3(start.x, 0.11, start.z);
+    const endPoint   = new THREE.Vector3(end.x,   0.11, end.z);
+
+    const midPoint = new THREE.Vector3(
+        (start.x + end.x) * 0.5 + (Math.random() - 0.5) * 0.18,
+        height,
+        (start.z + end.z) * 0.5 + (Math.random() - 0.5) * 0.18
+    );
+
+    const curve = new THREE.QuadraticBezierCurve3(startPoint, midPoint, endPoint);
+
+    const glowGeo = new THREE.TubeGeometry(curve, 120, thickness * 2.8, 5, false);
+    const glowMat = new THREE.MeshBasicMaterial({
+        color: color,
+        transparent: true,
+        opacity: 0.12,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+    });
+    const glow = new THREE.Mesh(glowGeo, glowMat);
+
+    const tubeGeo = new THREE.TubeGeometry(curve, 120, thickness, 6, false);
+    const tubeMat = new THREE.MeshPhongMaterial({
+        color: color,
+        emissive: color,
+        emissiveIntensity: 0.65,
+        shininess: 6,
+        transparent: true,
+        opacity: 0.92,
+        depthWrite: false
+    });
+    const tube = new THREE.Mesh(tubeGeo, tubeMat);
+
+    const coreGeo = new THREE.TubeGeometry(curve, 120, thickness * 0.28, 4, false);
+    const coreMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.75,
+        depthWrite: false
+    });
+    const core = new THREE.Mesh(coreGeo, coreMat);
+    tube.add(core);
+
+    const group = new THREE.Group();
+    group.add(glow);
+    group.add(tube);
+
+    group.userData = {
+        type: 'flightArc',
+        from: start.name,
+        to: end.name,
+        curve: curve
+    };
+
+    return group;
+}
+const cityCoords = {
+    Reykjavik: { x: -3.28, z: -3.02 },
+    Bergen: { x: -3.7, z: -0.1 },
+    Oslo: { x: -2.56, z: 0.25 },
+    Stockholm: { x: -0.80, z: 0.60 },
+    Helsinki: { x: 0.74, z: 0.20 },
+    Copenhagen: { x: -2.5, z: 1.7 },
+    Tromsø: { x: -0.2, z: -3.0 },
+    Gothenburg: { x: -2.4, z: 1.06 },
+    Trondheim: { x: -2.4, z: -1.0 }
+};
+
+
+//I belive its all right)))
 const airports = [
     { name: "Reykjavik",   x: -3.28, z: -3.02, fullName: "Reykjavik Airport", country: "Iceland" },
     { name: "Bergen",      x: -3.7, z: -0.1,  fullName: "Bergen Flesland Airport", country: "Norway" },
-    { name: "Trondheim",    x: -2.4, z: -1.0,   fullName: "Trondheim Airport, Værnes", country: "Norway" },
-    {name: "Stavanger",    x: -3.79, z: 0.4,   fullName: "Stavanger Airport, Sola", country: "Norway" },
-    {name: "Tromsø",       x: -0.2, z: -3.0,  fullName: "Tromsø Airport, Langnes", country: "Norway" },
-    { name: "Oslo",        x: -2.56, z: 0.25,  fullName: "Oslo Gardermoen", country: "Norway" },
+    { name: "Trondheim",   x: -2.4, z: -1.0,  fullName: "Trondheim Airport, Værnes", country: "Norway" },
+    { name: "Stavanger",   x: -3.79, z: 0.4,  fullName: "Stavanger Airport, Sola", country: "Norway" },
+    { name: "Tromsø",      x: -0.2, z: -3.0,  fullName: "Tromsø Airport, Langnes", country: "Norway" },
+    { name: "Oslo",        x: -2.56, z: 0.25, fullName: "Oslo Gardermoen", country: "Norway" },
     { name: "Malmö",       x: -2.23, z: 1.9,  fullName: "Malmö Airport", country: "Sweden" },
-    {name: "Umeå",        x: -0.2, z: -1.04,   fullName: "Umeå Airport", country: "Sweden" },
-    {name: "Kiruna",      x: -0.26, z: -2.6,     fullName: "Kiruna Airport", country: "Sweden" },
+    { name: "Umeå",        x: -0.2, z: -1.04, fullName: "Umeå Airport", country: "Sweden" },
+    { name: "Kiruna",      x: -0.26, z: -2.6, fullName: "Kiruna Airport", country: "Sweden" },
     { name: "Gothenburg",  x: -2.4, z: 1.06,  fullName: "Gothenburg Landvetter", country: "Sweden" },
-    { name: "Stockholm",   x: -0.80, z: 0.60,  fullName: "Stockholm Arlanda", country: "Sweden" },
+    { name: "Stockholm",   x: -0.80, z: 0.60, fullName: "Stockholm Arlanda", country: "Sweden" },
     { name: "Rovaniemi",   x: 0.90,  z: -2.00, fullName: "Rovaniemi Airport", country: "Finland" },
     { name: "Oulu",        x: 0.66,  z: -1.44, fullName: "Oulu Airport", country: "Finland" },
     { name: "Tampere",     x: 0.38,  z: -0.18, fullName: "Tampere Airport", country: "Finland" },
     { name: "Turku",       x: 0.12,  z: 0.08,  fullName: "Turku Airport", country: "Finland" },
     { name: "Helsinki",    x: 0.74,  z: 0.20,  fullName: "Helsinki-Vantaa Airport", country: "Finland" },
     { name: "Tallinn",     x: 0.75,  z: 0.50,  fullName: "Tallinn Airport", country: "Estonia" },
-    {name: "Kopenhagen",   x: -2.5,  z: 1.7,   fullName: "Copenhagen Airport", country: "Denmark" },
-    {name: "Alborg",       x: -2.85,  z: 1.2,   fullName: "Aalborg Airport", country: "Denmark" },
+    { name: "Kopenhagen",  x: -2.5,  z: 1.7,   fullName: "Copenhagen Airport", country: "Denmark" },
+    { name: "Alborg",      x: -2.85, z: 1.2,   fullName: "Aalborg Airport", country: "Denmark" },
     { name: "Riga",        x: 0.55,  z: 1.35,  fullName: "Riga International Airport", country: "Latvia" } // only Igor can delete this city if he want, beacose its not in scandinavia xD
 ];
 
@@ -116,8 +188,6 @@ airports.forEach(airport => {
     marker.castShadow = true;
     mapGroup.add(marker);
     markerObjects.push(marker);
-
-
 
     // I like this colors , Igor dont change pls <3
     const div = document.createElement('div');
@@ -160,36 +230,103 @@ window.addEventListener('click', (event) => {
     mouse.x = (event.clientX / renderer.domElement.clientWidth) * 2 - 1;
     mouse.y = -(event.clientY / renderer.domElement.clientHeight) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
+
     const intersects = raycaster.intersectObjects(markerObjects);
 
     if (intersects.length > 0) {
         const hit = intersects[0].object;
-        if (hit.userData && hit.userData.type === 'airport') {
-            const airport = hit.userData.data;
-            console.log(`Igor make some action with ${airport.fullName} in ${airport.country} because I don't know what to do with this data xD`);
+        const airport = hit.userData.data;
 
-            const originalY = hit.position.y;
-            const originalScale = hit.scale.x;
-            const originalColor = hit.material.color.getHex();
-            const originalEmissive = hit.material.emissiveIntensity;
+        if (!selectedDeparture) {
+            selectedDeparture = airport;
+            selectedMarker = hit;
+            highlightMarker(hit, true);
+            console.log(`%c[FLY!!!!] ${airport.fullName}`, 'color:#ffdd44');
+        } else {
+            if (selectedDeparture.name === airport.name) {
+                highlightMarker(selectedMarker, false);
+                selectedDeparture = null;
+                selectedMarker = null;
+                return;
+            }
 
-            hit.position.y = originalY - 0.05;
-            hit.scale.set(0.7, 0.7, 0.7);
-            hit.material.color.setHex(0xffaa44);
-            hit.material.emissiveIntensity = 1.2;
+            const start = { x: selectedDeparture.x, z: selectedDeparture.z, name: selectedDeparture.name };
+            const end   = { x: airport.x, z: airport.z, name: airport.name };
 
-            setTimeout(() => {
-                hit.position.y = originalY;
-                hit.scale.set(1, 1, 1);
-                hit.material.color.setHex(originalColor);
-                hit.material.emissiveIntensity = originalEmissive;
-            }, 200);
+            const newArc = createFlightArc(start, end, 0xff3366, 0.82, 0.018);
+            mapGroup.add(newArc);
+
+            if (!window.dynamicArcs) window.dynamicArcs = [];
+            window.dynamicArcs.push(newArc);
+
+            const plane = createPlaneIcon(0.85);
+            mapGroup.add(plane);
+
+            if (!window.flyingPlanes) window.flyingPlanes = [];
+            window.flyingPlanes.push({
+        plane: plane,
+        curve: newArc.userData.curve,
+        progress: 0,
+        speed: 0.003 + Math.random() * 0.007
+});
+
+console.log(`%c[Capitan Morgan landed the aircraft!!!] ${selectedDeparture.name} → ${airport.name}`, 'color:#ff6666');
+
+highlightMarker(selectedMarker, false);
+selectedDeparture = null;
+selectedMarker = null;
         }
     }
 });
+//I know, plane looks weird
+function createPlaneIcon(scale = 1) {
+    const group = new THREE.Group();
+
+    const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.17 * scale, 0.045 * scale, 0.30 * scale),
+        new THREE.MeshPhongMaterial({
+            color: 0xeeeeee,
+            emissive: 0x333333,
+
+        })
+    );
+    group.add(body);
+
+    const wings = new THREE.Mesh(
+        new THREE.BoxGeometry(0.40 * scale, 0.022 * scale, 0.085 * scale),
+        new THREE.MeshPhongMaterial({ color: 0xcccccc, shininess: 25 })
+    );
+    group.add(wings);
+
+    const tail = new THREE.Mesh(
+        new THREE.BoxGeometry(0.055 * scale, 0.11 * scale, 0.035 * scale),
+        new THREE.MeshPhongMaterial({ color: 0xaaaaaa })
+    );
+    tail.position.set(0, 0.04 * scale, -0.11 * scale);
+    group.add(tail);
+
+    group.castShadow = true;
+    return group;
+}
+let selectedDeparture = null;
+let selectedMarker = null;
 
 let time = 0;
+function highlightMarker(marker, isSelected) {
+    if (!marker || !marker.material) return;
 
+    if (isSelected) {
+        marker.scale.set(1.7, 1.7, 1.7);
+        marker.material.color.setHex(0xffdd44);
+        marker.material.emissive.setHex(0x664400);
+        marker.material.emissiveIntensity = 1.4;
+    } else {
+        marker.scale.set(1, 1, 1);
+        marker.material.color.setHex(0xff5555);
+        marker.material.emissive.setHex(0x441000);
+        marker.material.emissiveIntensity = 0.35;
+    }
+}
 function animate() {
     requestAnimationFrame(animate);
     time += 0.012;
@@ -207,8 +344,25 @@ function animate() {
             marker.material.emissiveIntensity = 0.45 + Math.sin(time * 4.5 + idx) * 0.25;
         }
     });
+if (window.flyingPlanes && window.flyingPlanes.length > 0) {
+    for (let i = window.flyingPlanes.length - 1; i >= 0; i--) {
+        const fp = window.flyingPlanes[i];
+        fp.progress += fp.speed;
 
-    renderer.render(scene, camera);
+        if (fp.progress >= 1.0) {
+            mapGroup.remove(fp.plane);
+            window.flyingPlanes.splice(i, 1);
+        } else {
+            const pos = fp.curve.getPoint(fp.progress);
+            fp.plane.position.copy(pos);
+            fp.plane.position.y += 0.24;
+
+            const tangent = fp.curve.getTangent(fp.progress).normalize();
+            fp.plane.lookAt(pos.clone().add(tangent));
+        }
+    }
+}
+ renderer.render(scene, camera);
     labelRenderer.render(scene, camera);
 }
 

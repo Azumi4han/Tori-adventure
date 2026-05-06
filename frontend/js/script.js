@@ -38,7 +38,7 @@ const fillLight = new THREE.PointLight(0x88aaff, 1.1, 2);
 fillLight.position.set(0, -5, 5);
 scene.add(fillLight);
 
-const mapImageUrl = '../images/sweden.jpg';
+const mapImageUrl = '../assets/images/sweden.jpg';
 const textureLoader = new THREE.TextureLoader();
 const mapTexture = textureLoader.load(mapImageUrl);
 mapTexture.colorSpace = THREE.SRGBColorSpace;

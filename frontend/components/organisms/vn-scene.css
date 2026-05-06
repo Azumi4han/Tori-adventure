@@ -1,0 +1,11 @@
+tori-vn-scene {
+  position: relative;
+  display: block;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: #0a1420;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

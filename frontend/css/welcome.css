@@ -1,0 +1,63 @@
+:root {
+  --c-ink: #f5ecd0;
+  --c-ink-soft: rgba(245, 236, 208, 0.78);
+  --c-bg: #0a1420;
+  --c-accent: #e6b85c;
+  --c-accent-soft: rgba(230, 184, 92, 0.45);
+  --c-overlay: rgba(5, 12, 22, 0.78);
+  --font-display: "Cinzel", "Georgia", serif;
+  --font-body: "Cormorant Garamond", "Georgia", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font-body);
+  user-select: none;
+}
+
+a {
+  text-decoration: none;
+  color: white;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:not(:defined) {
+  visibility: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("../assets/images/plane.png") center/cover no-repeat;
+  filter: brightness(0.72) saturate(0.88) contrast(1.05);
+  z-index: 0;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 30% 50%,
+      transparent 35%,
+      rgba(0, 0, 0, 0.5) 100%
+    ),
+    linear-gradient(to right, rgba(0, 0, 0, 0) 35%, rgba(5, 12, 22, 0.55) 100%);
+}

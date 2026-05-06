@@ -1,0 +1,66 @@
+tori-dialog-box {
+  position: absolute;
+  top: 5vh;
+  left: 5%;
+  right: 5%;
+  z-index: 10;
+  pointer-events: none;
+  font-family: "Helvetica Neue", "Arial", sans-serif;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+tori-dialog-box.visible {
+  opacity: 1;
+}
+
+tori-dialog-box .text-line {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1.4rem, 2.1vw, 1.85rem);
+  font-weight: 500;
+  line-height: 1.55;
+  text-shadow:
+    1px 1px 2px rgba(0, 0, 0, 0.95),
+    0 0 6px rgba(0, 0, 0, 0.85);
+}
+
+tori-dialog-box .arrow {
+  display: inline-block;
+  margin-left: 0.45rem;
+  font-size: 0.85em;
+  color: #ffffff;
+  opacity: 0.85;
+}
+
+tori-dialog-box .arrow.next {
+  animation: tori-arrow-bob-right 1.4s ease-in-out infinite;
+}
+
+tori-dialog-box .arrow.page {
+  animation: tori-arrow-bob-down 1.4s ease-in-out infinite;
+}
+
+@keyframes tori-arrow-bob-right {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateX(3px);
+    opacity: 1;
+  }
+}
+
+@keyframes tori-arrow-bob-down {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(3px);
+    opacity: 1;
+  }
+}

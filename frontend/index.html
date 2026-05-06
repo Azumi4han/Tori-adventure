@@ -1,27 +1,29 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Scandinavian map</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-    <div id="info">
-        Scandinavian airports (Tori adventure)
-    </div>
-    <div id="controls-hint">
-        mouse move to rotate | click to choose your airport
-    </div>
-
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
-            }
-        }
-    </script>
-    <script type="module" src="js/script.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tori Adventure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Cinzel:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Components -->
+    <link rel="stylesheet" href="css/welcome.css" />
+    <link rel="stylesheet" href="components/atoms/button.css" />
+    <link rel="stylesheet" href="components/molecules/menu-item.css" />
+    <link rel="stylesheet" href="components/molecules/settings-panel.css" />
+    <link rel="stylesheet" href="components/molecules/credits-panel.css" />
+    <link rel="stylesheet" href="components/molecules/controls-panel.css" />
+    <link rel="stylesheet" href="components/organisms/title-block.css" />
+    <link rel="stylesheet" href="components/organisms/main-menu.css" />
+    <link rel="stylesheet" href="components/organisms/modal.css" />
+    <link rel="stylesheet" href="components/pages/welcome-page.css" />
+  </head>
+  <body>
+    <tori-welcome-page></tori-welcome-page>
+    <script type="module" src="components/pages/welcome-page.js"></script>
+  </body>
 </html>

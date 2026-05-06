@@ -1,0 +1,62 @@
+tori-modal {
+  display: none;
+}
+
+tori-modal[open] {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-overlay);
+  backdrop-filter: blur(6px);
+  animation: tori-modal-fade 0.25s ease;
+}
+
+tori-modal .card {
+  background: linear-gradient(
+    180deg,
+    rgba(14, 32, 58, 0.97),
+    rgba(8, 16, 30, 0.97)
+  );
+  border: 1px solid var(--c-accent-soft);
+  border-radius: 8px;
+  padding: 2.2rem 2rem;
+  width: min(520px, 90vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+  color: var(--c-ink);
+  font-family: var(--font-body);
+}
+
+tori-modal .title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  margin: 0 0 1rem;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--c-accent-soft);
+  padding-bottom: 0.5rem;
+  color: var(--c-ink);
+}
+
+tori-modal .body {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin-bottom: 1.4rem;
+}
+
+tori-modal .actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@keyframes tori-modal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

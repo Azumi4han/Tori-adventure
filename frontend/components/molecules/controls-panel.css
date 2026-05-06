@@ -1,0 +1,57 @@
+tori-controls-panel {
+  display: block;
+  font-family: var(--font-body);
+  color: var(--c-ink);
+}
+
+tori-controls-panel section {
+  margin-bottom: 1.2rem;
+}
+
+tori-controls-panel section:last-child {
+  margin-bottom: 0;
+}
+
+tori-controls-panel h3 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  color: var(--c-accent);
+  text-transform: uppercase;
+}
+
+tori-controls-panel dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  column-gap: 1rem;
+  row-gap: 0.45rem;
+  align-items: baseline;
+}
+
+tori-controls-panel dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+tori-controls-panel dd {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--c-ink-soft);
+  font-size: 0.98rem;
+}
+
+tori-controls-panel kbd {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  font-family: "Helvetica Neue", "Arial", sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--c-ink);
+  background: rgba(245, 236, 208, 0.08);
+  border: 1px solid var(--c-accent-soft);
+  border-radius: 4px;
+  white-space: nowrap;
+}

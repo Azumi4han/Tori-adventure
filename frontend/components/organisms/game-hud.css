@@ -1,0 +1,93 @@
+:root {
+  --c-ink: #f5ecd0;
+  --c-ink-soft: rgba(245, 236, 208, 0.78);
+  --c-accent: #e6b85c;
+  --c-accent-soft: rgba(230, 184, 92, 0.45);
+  --c-overlay: rgba(5, 12, 22, 0.78);
+  --font-display: "Cinzel", "Georgia", serif;
+  --font-body: "Cormorant Garamond", "Georgia", serif;
+}
+
+tori-game-hud {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 30;
+}
+
+tori-game-hud .tori-hud-buttons {
+  display: flex;
+  gap: 0.6rem;
+  padding: 1.2rem 1.4rem;
+}
+
+tori-game-hud .tori-hud-btn {
+  padding: 0.55rem 1.2rem;
+  font-family: "Cinzel", "Georgia", serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(245, 230, 200, 0.95);
+  background: rgba(10, 18, 28, 0.6);
+  border: 1px solid rgba(245, 230, 200, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+tori-game-hud .tori-hud-btn:hover {
+  background: rgba(20, 30, 45, 0.78);
+  border-color: rgba(245, 230, 200, 0.7);
+  transform: translateY(-1px);
+}
+
+tori-game-hud .tori-hud-btn:active {
+  transform: translateY(0);
+}
+
+tori-game-hud tori-modal[open] {
+  pointer-events: auto;
+}
+
+tori-game-hud .tori-hud-bgm {
+  display: none;
+}
+
+tori-game-hud .tori-hud-confirm-text {
+  margin: 0 0 1rem 0;
+  color: rgba(245, 230, 200, 0.85);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+}
+
+tori-game-hud .tori-hud-confirm-actions {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: flex-end;
+}
+
+.tori-hud-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  background: #000814;
+  opacity: 0;
+  transition: opacity 0.65s ease-in;
+}
+
+.tori-hud-fade.active {
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  tori-game-hud .tori-hud-buttons {
+    padding: 0.8rem;
+  }
+  tori-game-hud .tori-hud-btn {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.7rem;
+  }
+}

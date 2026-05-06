@@ -1,0 +1,12 @@
+tori-main-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: min(420px, 60vw);
+}
+
+@media (max-width: 700px) {
+  tori-main-menu {
+    width: 80vw;
+  }
+}

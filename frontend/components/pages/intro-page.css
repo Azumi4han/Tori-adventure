@@ -1,0 +1,38 @@
+tori-intro-page {
+  display: block;
+  height: 100vh;
+  width: 100vw;
+  animation: tori-intro-fade-in 1.4s ease-out;
+}
+
+body::before,
+body::after {
+  display: none;
+}
+
+tori-intro-page .tori-scene-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+tori-intro-page .tori-scene-dim.visible {
+  opacity: 1;
+}
+
+tori-intro-page .tori-intro-bgm {
+  display: none;
+}
+
+@keyframes tori-intro-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

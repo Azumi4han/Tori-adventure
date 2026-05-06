@@ -1,0 +1,29 @@
+tori-credits-panel {
+  display: block;
+  font-family: var(--font-body);
+  color: var(--c-ink);
+}
+
+tori-credits-panel p {
+  margin-bottom: 0.7rem;
+  line-height: 1.6;
+}
+
+tori-credits-panel ul {
+  padding-left: 1.4rem;
+  margin-bottom: 0.7rem;
+}
+
+tori-credits-panel li {
+  margin-bottom: 0.3rem;
+}
+
+tori-credits-panel strong {
+  color: var(--c-accent);
+}
+
+tori-credits-panel .note {
+  opacity: 0.7;
+  font-style: italic;
+  font-size: 0.9rem;
+}

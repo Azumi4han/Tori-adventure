@@ -38,12 +38,12 @@ const fillLight = new THREE.PointLight(0x88aaff, 1.1, 2);
 fillLight.position.set(0, -5, 5);
 scene.add(fillLight);
 
-const mapImageUrl = '../assets/images/sweden.jpg';
+const mapImageUrl = './assets/images/sweden.jpg';
 const textureLoader = new THREE.TextureLoader();
 const mapTexture = textureLoader.load(mapImageUrl);
 mapTexture.colorSpace = THREE.SRGBColorSpace;
 
-const planeGeometry = new THREE.PlaneGeometry(8, 8, 120, 120);
+const planeGeometry = new THREE.PlaneGeometry(8, 8, 10, 10);
 planeGeometry.rotateX(-Math.PI / 2);
 const positions = planeGeometry.attributes.position.array;
 

@@ -1,6 +1,70 @@
 import * as THREE from 'three';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
+function showFakeLoading() {
+    const loadingDiv = document.createElement('div');
+    loadingDiv.id = 'fakeLoading';
+    loadingDiv.style.cssText = `
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: #071a3b;
+        color: #ffdd44;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        font-family: 'Cinzel', serif;
+        transition: opacity 1s;
+    `;
+
+    loadingDiv.innerHTML = `
+        <h1 style="font-size: 42px; margin-bottom: 30px;">TORI ADVENTURE</h1>
+        <p id="loadingText" style="font-size: 22px; margin: 15px 0; min-height: 30px;"></p>
+        <div style="width: 300px; height: 4px; background: #334466; border-radius: 2px; overflow: hidden;">
+            <div id="loadingBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #ff3366, #ffdd44); transition: width 0.3s;"></div>
+        </div>
+    `;
+
+    document.body.appendChild(loadingDiv);
+
+    //pls don't judge me
+    const texts = [
+        "Valmistetaan lentokone lentämään",
+        "Melkein valmis",
+        "Todella hidas tietokone...",
+        "Erik valitsee oikean värin",
+        "Igor piirtää uusia hahmoja",
+        "Yritetään saada arvosana 5)",
+        "Nyt voi pelata"
+    ];
+
+    let i = 0;
+    const textEl = document.getElementById('loadingText');
+    const barEl = document.getElementById('loadingBar');
+
+    const interval = setInterval(() => {
+        textEl.textContent = texts[i];
+        barEl.style.width = (i + 1) * (100 / texts.length) + '%';
+        i++;
+
+        if (i >= texts.length) {
+            clearInterval(interval);
+            setTimeout(() => {
+                loadingDiv.style.opacity = '0';
+                setTimeout(() => {
+                    loadingDiv.remove();
+                    if (typeof init === 'function') init();
+                }, 1000);
+            }, 1200);
+        }
+    }, 1500);
+}
+
+window.addEventListener('load', () => {
+    showFakeLoading();
+});
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x071a3b);
 

@@ -1,3 +1,4 @@
+import random
 import json
 from flask import Flask, request
 from flask_cors import CORS
@@ -13,19 +14,30 @@ from backend.flight_db import (
     get_loaded_games,
     delete_game,
     reset_game,
+    get_game_by_id,
+
 )
 from backend.riddles import return_question
 app = Flask(__name__)
 cors = CORS(app)
 app.config["CORS_HEADERS"] = "Content-Type"
 initialize_db()
+
 @app.route("/login", methods=["POST"])
 def login():
     data = request.get_json()
     username = data["username"]
-    result = create_or_login_player(username)
+    password = data["password"]
+    result = create_or_login_player(username, password)
     player_id = get_player_id(username)
-    return json.dumps({"player_id": player_id, "new_player": result})
+
+    if result is None:
+        return json.dumps({"error": "wrong password"}), 401
+    if player_id is None:
+        return json.dumps({"error": "user not found"}), 404
+    
+    game = get_latest_game(player_id)
+    return json.dumps({"player_id": player_id, "new_player": result, "game": game}, ensure_ascii=False)
 
 @app.route("/saves/<int:player_id>", methods=["GET"])
 def get_saves(player_id):
@@ -52,6 +64,25 @@ def save():
 def delete_save(game_id):
     delete_game(game_id)
     return json.dumps({"deleted": True})
+
+@app.route("/bot", methods=["GET"])
+def bot():
+    bot_correct = random() < 0.40
+    return json.dumps({"correct": bot_correct})
+
+@app.route("/result</int:game_id>", methods=["GET"])
+def results(game_id):
+    game = get_game_by_id(game_id)
+    if game is None:
+        return json.dumps({"error": "game not found"}), 404
+    return json.dumps({"game_id": game_id, "total_points": game["total_points"],"co2_consumed": game["co2_consumed"]}, ensure_ascii=False)
+
+@app.route("/reset/<int::game_id>", methods=["PUT"])
+def reset(game_id):
+    data = request.get_json()
+    reset_game(game_id, dat["start_location"])
+    return json.dumps({"reset": True})
+
 
 if __name__ == "__main__":
     app.run(use_reloader=True, host="127.0.0.1", port=3000)

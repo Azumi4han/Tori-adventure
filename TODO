@@ -1,8 +1,8 @@
-[ ] - Create a POST route to accept a username, return 200 with game data if user exists otherwise 404 (Not found)
-[ ] - Create a GET route to send a current game progress data to the frontend, for authentication data, frontend will send a "username"
-[ ] - Create a GET route to send a result of the game (for example who won and who loss)
-[ ] - Cretae a PUT route to reset a game if user want to start from the beginning
-[ ] - Create a GET route to get info about bot movement
+[x]- Create a POST route to accept a username, return 200 with game data if user exists otherwise 404 (Not found)
+[x] - Create a GET route to send a current game progress data to the frontend, for authentication data, frontend will send a "username"
+[x] - Create a GET route to send a result of the game (for example who won and who loss)
+[x] - Cretae a PUT route to reset a game if user want to start from the beginning
+[x] - Create a GET route to get info about bot movement
 [ ] - Create a POST route for purchasing a hint from a tori 
 [ ] - Create a 3D model with airpoirt points on a world map that are clickable (Three.js library is good for this)
 [ ] - Change HTML title in real time to the text that represent the current game progress   
@@ -11,7 +11,7 @@
 [ ] - Add short and simple dialogs
 [ ] - Add a skip button to skip dialogs (for presentation and overall)
 [ ] - Add loading, circle or image it doesn't matter
-[ ] - Update requirements.txt for easy to install all required libraries for a backend server
+[x] - Update requirements.txt for easy to install all required libraries for a backend server
 [ ] - Update README.md when the project is done
 [ ] - Add a timer for each answer
 

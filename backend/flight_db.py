@@ -32,16 +32,17 @@ def initialize_db():
     cursor.close()
     conn.close()
 
-def create_or_login_player(username):
+def create_or_login_player(username, password):
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT id FROM player WHERE username = %s", (username,))
-    if cursor.fetchone():
-        cursor.close()
-        conn.close()
+    cursor.execute("SELECT id FROM player WHERE username = %s AND password = %s", (username, password))
+    if cursor.fetchnone():
         return False
+    cursor.execute("SELECT id FROM player WHERE username = %s", (username, ))
+    if cursor.fetchnone():
+        return None
        
-    cursor.execute("INSERT INTO player (username) VALUES (%s)", (username,))
+    cursor.execute("INSERT INTO player (username, password) VALUES (%s, %s)", (username, password))
     conn.commit()
     cursor.close()
     conn.close()
@@ -155,3 +156,17 @@ def delete_game(game_id):
     cur.execute("DELETE FROM game WHERE id = %s", (game_id,))
     conn.commit()
     cur.close()
+
+def get_game_by_id(game_id):
+    conn = get_gonnection()
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT id, co2_consumed, co2_budget, airplane_budget, total_points, location "
+        "FROM game WHERE id = %s",
+        (game_id,),
+    )
+    row = cur.fetchone()
+    cur.close()
+    if row:
+        return {"id": row[0], "co2_consumed": row[1], "co2_budget": row[2], "airplane_budget": row[3], "total_points": row[4], "location": row[5]}
+    

@@ -9,9 +9,21 @@ def initialize_db():
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS player (
             id INT AUTO_INCREMENT PRIMARY KEY,
-            username VARCHAR(255) NOT NULL UNIQUE
+            username VARCHAR(255) NOT NULL UNIQUE,
+            password VARCHAR(255)
         )
     """)
+
+    cursor.execute(
+        """
+        SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'player'
+          AND COLUMN_NAME = 'password'
+        """
+    )
+    if cursor.fetchone()[0] == 0:
+        cursor.execute("ALTER TABLE player ADD COLUMN password VARCHAR(255)")
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS game (
@@ -54,12 +66,16 @@ def create_or_login_player(username, password):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT id FROM player WHERE username = %s AND password = %s", (username, password))
-    if cursor.fetchnone():
+    if cursor.fetchone():
+        cursor.close()
+        conn.close()
         return False
-    cursor.execute("SELECT id FROM player WHERE username = %s", (username, ))
-    if cursor.fetchnone():
+    cursor.execute("SELECT id FROM player WHERE username = %s", (username,))
+    if cursor.fetchone():
+        cursor.close()
+        conn.close()
         return None
-       
+
     cursor.execute("INSERT INTO player (username, password) VALUES (%s, %s)", (username, password))
     conn.commit()
     cursor.close()
@@ -200,7 +216,7 @@ def delete_game(game_id):
     cur.close()
 
 def get_game_by_id(game_id):
-    conn = get_gonnection()
+    conn = get_connection()
     cur = conn.cursor()
     cur.execute(
         "SELECT id, co2_consumed, co2_budget, airplane_budget, total_points, location "
@@ -209,9 +225,11 @@ def get_game_by_id(game_id):
     )
     row = cur.fetchone()
     cur.close()
+    conn.close()
     if row:
         return {"id": row[0], "co2_consumed": row[1], "co2_budget": row[2], "airplane_budget": row[3], "total_points": row[4], "location": row[5]}
-    
+    return None
+
 
 def delete_player(player_id):
     """Delete a player and every save attached to them."""

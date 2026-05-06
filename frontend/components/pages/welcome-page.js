@@ -89,18 +89,20 @@ class ToriWelcomePage extends HTMLElement {
     );
 
     this._loginPanel.addEventListener("login-submit", async (e) => {
-      const { username } = e.detail;
+      const { username, password } = e.detail;
       try {
-        const data = await api.login(username);
+        const data = await api.login(username, password);
         localStorage.setItem(STORAGE.PLAYER_ID, String(data.player_id));
         localStorage.setItem(STORAGE.USERNAME, username);
         this._loginPanel.setError("");
         this._loginModal.removeAttribute("locked");
         this._loginModal.close();
       } catch (err) {
-        this._loginPanel.setError(
-          err.message || "Login failed. Is the backend running on :8000?",
-        );
+        const msg =
+          err.payload && err.payload.error === "wrong password"
+            ? "Wrong passphrase for that callsign."
+            : err.message || "Login failed. Is the backend running on :8000?";
+        this._loginPanel.setError(msg);
       }
     });
 

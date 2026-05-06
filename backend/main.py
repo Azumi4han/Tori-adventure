@@ -87,17 +87,17 @@ def delete_save(game_id):
 
 @app.route("/bot", methods=["GET"])
 def bot():
-    bot_correct = random() < 0.40
+    bot_correct = random.random() < 0.40
     return json.dumps({"correct": bot_correct})
 
-@app.route("/result</int:game_id>", methods=["GET"])
+@app.route("/result/<int:game_id>", methods=["GET"])
 def results(game_id):
     game = get_game_by_id(game_id)
     if game is None:
         return json.dumps({"error": "game not found"}), 404
     return json.dumps({"game_id": game_id, "total_points": game["total_points"],"co2_consumed": game["co2_consumed"]}, ensure_ascii=False)
 
-@app.route("/reset/<int::game_id>", methods=["PUT"])
+@app.route("/reset/<int:game_id>", methods=["PUT"])
 def reset(game_id):
     data = request.get_json()
     reset_game(game_id, data["start_location"])

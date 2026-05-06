@@ -26,7 +26,8 @@ async function request(path, { method = "GET", body } = {}) {
 }
 
 export const api = {
-  login: (username) => request("/login", { method: "POST", body: { username } }),
+  login: (username, password) =>
+    request("/login", { method: "POST", body: { username, password } }),
   getSaves: (playerId) => request(`/saves/${playerId}`),
   newGame: (playerId) =>
     request(`/new-game/${playerId}`, { method: "POST" }),

@@ -11,13 +11,13 @@ tori-login-panel .login-prompt {
 }
 
 tori-login-panel .login-form {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   gap: 0.6rem;
   margin-bottom: 0.6rem;
 }
 
 tori-login-panel input {
-  flex: 1;
   padding: 0.55rem 0.9rem;
   font-family: var(--font-body);
   font-size: 1rem;
@@ -27,6 +27,20 @@ tori-login-panel input {
   border-radius: 4px;
   outline: none;
   transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+tori-login-panel input[name="username"] {
+  grid-column: 1 / 2;
+}
+
+tori-login-panel input[name="password"] {
+  grid-column: 1 / 2;
+}
+
+tori-login-panel .login-submit {
+  grid-column: 2 / 3;
+  grid-row: 1 / 3;
+  align-self: stretch;
 }
 
 tori-login-panel input:focus {

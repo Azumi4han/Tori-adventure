@@ -147,6 +147,7 @@ class GameController {
           this.state.fuelMax = save.co2_budget;
           this.state.fuel = Math.max(0, save.co2_budget - save.co2_consumed);
           this.state.score = save.total_points;
+          this.state.rivalScore = save.bot_points || 0;
           const remaining = save.airplane_budget;
           this.state.totalTurns = getTotalFlights();
           this.state.turn = Math.max(1, getTotalFlights() - remaining + 1);
@@ -311,6 +312,7 @@ class GameController {
     }, ROUND_END_DELAY_MS);
   }
 
+  // Save current progress into DB
   _saveProgress() {
     if (!this.state.gameId) return;
     api
@@ -320,6 +322,7 @@ class GameController {
         co2_consumed: Math.round(this.state.fuelMax - this.state.fuel),
         airplane_budget: Math.max(0, this.state.totalTurns - this.state.turn),
         total_points: this.state.score,
+        bot_points: this.state.rivalScore,
       })
       .catch((err) => console.warn("Save failed:", err));
   }

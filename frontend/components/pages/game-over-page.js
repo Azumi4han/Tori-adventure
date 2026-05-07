@@ -3,6 +3,7 @@ import "../molecules/character-sprite.js";
 import "../organisms/vn-scene.js";
 import { api, STORAGE } from "../../js/api.js";
 
+// sadly we can't use typescript
 const PAGES = [
   {
     background: "helsinki_airport.png",
@@ -40,7 +41,7 @@ const PAGES = [
     character: "tori",
     expression: "happy",
     lines: [
-      "Hey — sorry I'm late! I had your keys, or something… I forget.",
+      "Hey, sorry I'm late! I had your keys.",
       "It was open anyway. Heheh.",
     ],
   },

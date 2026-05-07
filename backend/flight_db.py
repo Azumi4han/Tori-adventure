@@ -33,12 +33,24 @@ def initialize_db():
             screen_name VARCHAR(255),
             location VARCHAR(255),
             total_points INT DEFAULT 0,
+            bot_points INT DEFAULT 0,
             airplane_budget INT DEFAULT 3,
             last_played DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             player_id INT,
             CONSTRAINT fk_game_player FOREIGN KEY (player_id) REFERENCES player(id)
         )
     """)
+
+    cursor.execute(
+        """
+        SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'game'
+          AND COLUMN_NAME = 'bot_points'
+        """
+    )
+    if cursor.fetchone()[0] == 0:
+        cursor.execute("ALTER TABLE game ADD COLUMN bot_points INT DEFAULT 0")
 
     cursor.execute(
         """
@@ -93,6 +105,7 @@ def reset_game(game_id, start_location, flights=5):
             co2_budget = 10000,
             airplane_budget = %s,
             total_points = 0,
+            bot_points = 0,
             location = %s
         WHERE id = %s
         """,
@@ -134,6 +147,7 @@ def _row_to_dict(row):
         "co2_budget": row.co2_budget,
         "airplane_budget": row.airplane_budget,
         "total_points": row.total_points,
+        "bot_points": getattr(row, "bot_points", 0),
         "location": row.location,
         "last_played": row.last_played.isoformat() if row.last_played else None,
     }
@@ -144,7 +158,7 @@ def get_latest_game(player_id):
     conn = get_connection()
     cur  = conn.cursor(named_tuple=True)
     cur.execute(
-        "SELECT id, co2_consumed, co2_budget, airplane_budget, total_points, location, last_played "
+        "SELECT id, co2_consumed, co2_budget, airplane_budget, total_points, bot_points, location, last_played "
         "FROM game WHERE player_id = %s ORDER BY id DESC LIMIT 1",
         (player_id,),
     )
@@ -164,16 +178,17 @@ def get_save_count(player_id):
     conn.close()
     return count
 
-def save_game(game_id, location, co2_consumed, airplane_budget, total_points):
+def save_game(game_id, location, co2_consumed, airplane_budget, total_points, bot_points=0):
     """Save game according to the table.png"""
     conn = get_connection()
     cur  = conn.cursor()
     cur.execute(
-        "UPDATE game SET location=%s, co2_consumed=%s, airplane_budget=%s, total_points=%s WHERE id=%s",
-        (location, co2_consumed, airplane_budget, total_points, game_id),
+        "UPDATE game SET location=%s, co2_consumed=%s, airplane_budget=%s, total_points=%s, bot_points=%s WHERE id=%s",
+        (location, co2_consumed, airplane_budget, total_points, bot_points, game_id),
     )
     conn.commit()
     cur.close()
+    conn.close()
 
 def airport_ident(name):
     """Get airport ident by the airport name"""
@@ -198,7 +213,7 @@ def get_loaded_games(player_id):
     conn = get_connection()
     cur = conn.cursor(named_tuple=True)
     cur.execute(
-        "SELECT id, co2_consumed, co2_budget, airplane_budget, total_points, location, last_played "
+        "SELECT id, co2_consumed, co2_budget, airplane_budget, total_points, bot_points, location, last_played "
         "FROM game WHERE player_id = %s ORDER BY id DESC LIMIT 3",
         (player_id,),
     )

@@ -78,6 +78,7 @@ def save():
         data["co2_consumed"],
         data["airplane_budget"],
         data["total_points"],
+        int(data.get("bot_points", 0)),
     )
     return json.dumps({"saved": True})
 

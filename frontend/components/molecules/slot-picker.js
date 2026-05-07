@@ -38,12 +38,13 @@ class ToriSlotPicker extends HTMLElement {
       const date = save.last_played
         ? new Date(save.last_played).toLocaleString()
         : "—";
+      const lumiScore = save.bot_points ?? 0;
       card.innerHTML = `
         <img class="slot-avatar" src="${avatar.src}" alt="${avatar.alt}" />
         <span class="slot-info">
           <span class="slot-num">Slot ${idx + 1} &middot; ${avatar.alt}</span>
           <span class="slot-loc">${save.location ?? "—"}</span>
-          <span class="slot-stats">${save.total_points ?? 0} pts &middot; ${save.airplane_budget ?? 0} flights left</span>
+          <span class="slot-stats">You ${save.total_points ?? 0} &middot; Lumi ${lumiScore} &middot; ${save.airplane_budget ?? 0} flights left</span>
         </span>
         <span class="slot-date">${date}</span>
       `;

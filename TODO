@@ -3,9 +3,9 @@
 [x] - Create a GET route to send a current game progress data to the frontend, for authentication data, frontend will send a "username"
 [x] - (GET /saves/<player_id> returns up to 3 most recent saves)
 [x] - Create a GET route to send a result of the game (for example who won and who loss)
-[ ] - Cretae a PUT route to reset a game if user want to start from the beginning
+[x] - Cretae a PUT route to reset a game if user want to start from the beginning
         (reset_game function exists in flight_db.py but no route is exposed yet)
-[ ] - Create a GET route to get info about bot movement
+[x] - Create a GET route to get info about bot movement
 [ ] - Create a POST route for purchasing a hint from a tori
         (frontend shop page is built and stubbed; just needs the backend route + wiring)
 [x] - Create a 3D model with airpoirt points on a world map that are clickable (Three.js library is good for this)

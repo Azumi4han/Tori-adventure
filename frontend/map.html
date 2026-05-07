@@ -24,11 +24,62 @@
     <link rel="stylesheet" href="components/molecules/lumi-reaction.css" />
     <link rel="stylesheet" href="components/organisms/modal.css" />
     <link rel="stylesheet" href="components/organisms/game-hud.css" />
+
+    <style>
+      #mapLoading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #071a3b;
+        color: #ffdd44;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        font-family: 'Cinzel', serif;
+        transition: opacity 0.8s ease;
+      }
+      #mapLoading h1 {
+        font-size: 42px;
+        margin-bottom: 30px;
+      }
+      #loadingText {
+        font-size: 22px;
+        margin: 15px 0;
+        min-height: 30px;
+        color: #ffdd44;
+      }
+      #loadingBarContainer {
+        width: 300px;
+        height: 4px;
+        background: #334466;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      #loadingBar {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #ff3366, #ffdd44);
+        transition: width 0.3s;
+      }
+    </style>
   </head>
   <body>
+    <div id="mapLoading">
+      <h1>TORI ADVENTURE</h1>
+      <p id="loadingText"></p>
+      <div id="loadingBarContainer">
+        <div id="loadingBar"></div>
+      </div>
+    </div>
+
     <div id="controls-hint">
       your current location glows gold — click any other airport to fly there as your answer
     </div>
+
     <tori-riddle-banner label="Riddle"></tori-riddle-banner>
     <tori-status-panel
       turn="1"
@@ -38,17 +89,21 @@
       fuel-max="10000"
       location="Helsinki Vantaa"
     ></tori-status-panel>
+
     <button type="button" id="tori-shop-btn">
       <span class="tori-shop-icon">⚑</span>
       <span class="tori-shop-label">Helsinki Tori</span>
       <span class="tori-shop-sub">Buy a hint &middot; 1 turn</span>
     </button>
+
     <tori-rival-widget
       you-score="0"
       rival-score="0"
       rival-name="Lumi"
     ></tori-rival-widget>
+
     <tori-lumi-reaction></tori-lumi-reaction>
+
     <button type="button" id="tori-start-btn" class="visible">Start</button>
     <tori-game-hud></tori-game-hud>
 
@@ -60,12 +115,53 @@
         }
       }
     </script>
+
     <script type="module" src="components/molecules/riddle-banner.js"></script>
     <script type="module" src="components/molecules/status-panel.js"></script>
     <script type="module" src="components/molecules/rival-widget.js"></script>
     <script type="module" src="components/molecules/lumi-reaction.js"></script>
     <script type="module" src="components/organisms/game-hud.js"></script>
+
     <script type="module" src="js/script.js"></script>
     <script type="module" src="js/game.js"></script>
+
+    <script>
+      const loadingTexts = [
+       "Valmistetaan lentokone lentämään",
+        "Melkein valmis",
+        "Todella hidas tietokone...",
+        "Erik valitsee oikean värin",
+        "Mikko tekee taikoja backendissä",
+        "Igor piirtää uusia hahmoja",
+        "Yritetään saada arvosana 5)",
+        "Nyt voi pelata"
+      ];
+
+      let i = 0;
+      const textEl = document.getElementById('loadingText');
+      const barEl = document.getElementById('loadingBar');
+      const loadingScreen = document.getElementById('mapLoading');
+
+      const interval = setInterval(() => {
+        if (textEl && barEl) {
+          textEl.textContent = loadingTexts[i];
+          barEl.style.width = (i + 1) * (100 / loadingTexts.length) + '%';
+          i++;
+
+          if (i >= loadingTexts.length) {
+            clearInterval(interval);
+
+            setTimeout(() => {
+              if (loadingScreen) {
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                  loadingScreen.remove();
+                }, 800);
+              }
+            }, 1200);
+          }
+        }
+      }, 850);
+    </script>
   </body>
 </html>

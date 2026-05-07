@@ -29,8 +29,8 @@ GAME_CONFIG = {
     "riddle_seconds": 18,
     "points_correct": 100,
     "fuel_per_round": 500,
-    "fuel_per_distance": 100,
-    "lumi_accuracy": 0.6,
+    "fuel_per_distance": 0.5,
+    "lumi_accuracy": 0.3, # 0.6 is too smart
     "max_saves": 3,
 }
 
@@ -79,9 +79,15 @@ def riddle():
     if not game_id:
         return json.dumps({"error": "game_id required"}), 400
 
-    question, correct_answer = return_question()
-    correct_ident = airport_ident(correct_answer)
+    game = get_game_by_id(game_id)
+    current_location = game["location"] if game else None
 
+    # search for any airport that is not the player;s current location
+    question, correct_answer = return_question()
+    while correct_answer == current_location:
+        question, correct_answer = return_question()
+
+    correct_ident = airport_ident(correct_answer)
     if not correct_ident:
         return json.dumps({"error": "invalid riddle answer"}), 500
 
@@ -155,11 +161,18 @@ def hint():
 def config():
     return json.dumps(GAME_CONFIG) 
 
+@app.route("/airports", methods=["GET"])
+def airports():
+    from backend.flight_db import get_all_airports
+    return json.dumps(get_all_airports(), ensure_ascii=False)
+
 @app.route("/submit-turn", methods=["POST"])
 def submit_turn():
     data = request.get_json() or {}
     game_id = data.get("game_id")
-    answer_ident = data.get("answer_ident")  # airport ident from frontend, or None
+    answer_name = data.get("answer_name")
+    answer_ident = airport_ident(answer_name) if answer_name else None
+    
 
     if not game_id:
         return json.dumps({"error": "game_id required"}), 400
@@ -190,8 +203,8 @@ def submit_turn():
         if chosen_coords and correct_coords:
             distance_km = geodesic(chosen_coords, correct_coords).km
 
-        points_delta = -round(10 * distance_km)
-        fuel_cost += round(distance_km * GAME_CONFIG["fuel_per_distance"])
+            points_delta = -round(distance_km / GAME_CONFIG["points_correct"] * 10)
+            fuel_cost += round(distance_km * GAME_CONFIG['fuel_per_distance'])
 
     bot_correct = random.random() < GAME_CONFIG["lumi_accuracy"]
     bot_points = GAME_CONFIG["points_correct"] if bot_correct else 0
@@ -199,6 +212,8 @@ def submit_turn():
     new_location = game["location"]
     if correct_ident:
         new_location = airport_name(correct_ident)
+
+    print(f"answer_name={answer_name}, answer_ident={answer_ident}, correct_ident={correct_ident}, correct={correct}, distance_km={distance_km}, points_delta={points_delta}, fuel_cost={fuel_cost}")
 
     save_game(
         game_id,

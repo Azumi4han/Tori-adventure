@@ -41,7 +41,7 @@ export const api = {
   deletePlayer: (playerId) =>
     request(`/player/${playerId}`, { method: "DELETE" }),
   riddle: (gameId) => request(`/riddle?game_id=${gameId}`),
-  submitTurn: (gameId, answerIdent) => request("/submit-turn", { method: "POST", body: { game_id: gameId, answer_ident: answerIdent } }),
+  submitTurn: (gameId, answerName) => request("/submit-turn", { method: "POST", body: { game_id: gameId, answer_name: answerName } }),
   hint: (gameId) =>
     request("/hint", { method: "POST", body: { game_id: gameId } }),
   config: () => request("/config", { method: "GET" }),
@@ -51,6 +51,7 @@ export const STORAGE = {
   PLAYER_ID: "tori.player_id",
   USERNAME: "tori.username",
   GAME_ID: "tori.game_id",
+  MERCHANT_MET: 'tori.merchant_met',
   DIFFICULTY: "tori.difficulty",
 };
 

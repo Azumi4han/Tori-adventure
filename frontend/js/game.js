@@ -244,7 +244,7 @@ class GameController {
     let res;
     // submit turn
     try {
-      res = await api.submitTurn(this.state.gameId, airport ? airport.ident : null);
+      res = await api.submitTurn(this.state.gameId, airport ? airport.fullName : null);
       // hint is used if there is one
       localStorage.removeItem("tori.hint_answer");
       this.currentRiddle = null;

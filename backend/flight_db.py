@@ -218,7 +218,7 @@ def get_airport_coords(ident):
     conn = get_connection()
     cur = conn.cursor()
     cur.execute(
-        "SELECT latitude, longitude FROM airport WHERE ident = %s",
+        "SELECT latitude_deg, longitude_deg FROM airport WHERE ident = %s",
         (ident,),
     )
     row = cur.fetchone()
@@ -248,6 +248,15 @@ def airport_ident(name):
     row = cur.fetchone()
     cur.close()
     return row[0] if row else None
+
+def get_all_airports():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT ident, name, latitude_deg, longitude_deg FROM airport")
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    return [{"ident": r[0], "name": r[1], "lat": r[2], "lng": r[3]} for r in rows]
 
 def airport_name(ident):
     """Get airport name by the airport ident"""
@@ -306,40 +315,3 @@ def delete_player(player_id):
     conn.commit()
     cur.close()
     conn.close()
-
-
-def airport_ident(name):
-    """Get airport ident by the airport name"""
-    conn = get_connection()
-    cur  = conn.cursor()
-    cur.execute("SELECT ident FROM airport WHERE name = %s", (name,))
-    row = cur.fetchone()
-    cur.close()
-    return row[0] if row else None
-
-def get_game_by_id(game_id):
-    conn = get_connection()
-    cur = conn.cursor()
-    cur.execute(
-        """
-        SELECT id, co2_consumed, co2_budget, airplane_budget, total_points,
-               bot_points, location, current_riddle_answer
-        FROM game WHERE id = %s
-        """,
-        (game_id,),
-    )
-    row = cur.fetchone()
-    cur.close()
-    conn.close()
-    if row:
-        return {
-            "id": row[0],
-            "co2_consumed": row[1],
-            "co2_budget": row[2],
-            "airplane_budget": row[3],
-            "total_points": row[4],
-            "bot_points": row[5],
-            "location": row[6],
-            "current_riddle_answer": row[7],
-        }
-    return None

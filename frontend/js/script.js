@@ -152,26 +152,26 @@ const cityCoords = {
 
 //I belive its all right)))
 const airports = [
-    { name: "Reykjavik",   x: -3.28, z: -3.02, fullName: "Reykjavik Airport", country: "Iceland" },
-    { name: "Bergen",      x: -3.7, z: -0.1,  fullName: "Bergen Flesland Airport", country: "Norway" },
-    { name: "Trondheim",   x: -2.4, z: -1.0,  fullName: "Trondheim Airport, Værnes", country: "Norway" },
-    { name: "Stavanger",   x: -3.79, z: 0.4,  fullName: "Stavanger Airport, Sola", country: "Norway" },
-    { name: "Tromsø",      x: -0.2, z: -3.0,  fullName: "Tromsø Airport, Langnes", country: "Norway" },
-    { name: "Oslo",        x: -2.56, z: 0.25, fullName: "Oslo Gardermoen", country: "Norway" },
-    { name: "Malmö",       x: -2.23, z: 1.9,  fullName: "Malmö Airport", country: "Sweden" },
-    { name: "Umeå",        x: -0.2, z: -1.04, fullName: "Umeå Airport", country: "Sweden" },
-    { name: "Kiruna",      x: -0.26, z: -2.6, fullName: "Kiruna Airport", country: "Sweden" },
-    { name: "Gothenburg",  x: -2.4, z: 1.06,  fullName: "Gothenburg Landvetter", country: "Sweden" },
-    { name: "Stockholm",   x: -0.80, z: 0.60, fullName: "Stockholm Arlanda", country: "Sweden" },
-    { name: "Rovaniemi",   x: 0.90,  z: -2.00, fullName: "Rovaniemi Airport", country: "Finland" },
-    { name: "Oulu",        x: 0.66,  z: -1.44, fullName: "Oulu Airport", country: "Finland" },
-    { name: "Tampere",     x: 0.38,  z: -0.18, fullName: "Tampere Airport", country: "Finland" },
-    { name: "Turku",       x: 0.12,  z: 0.08,  fullName: "Turku Airport", country: "Finland" },
-    { name: "Helsinki",    x: 0.74,  z: 0.20,  fullName: "Helsinki-Vantaa Airport", country: "Finland" },
-    { name: "Tallinn",     x: 0.75,  z: 0.50,  fullName: "Tallinn Airport", country: "Estonia" },
-    { name: "Kopenhagen",  x: -2.5,  z: 1.7,   fullName: "Copenhagen Airport", country: "Denmark" },
-    { name: "Alborg",      x: -2.85, z: 1.2,   fullName: "Aalborg Airport", country: "Denmark" },
-    { name: "Riga",        x: 0.55,  z: 1.35,  fullName: "Riga International Airport", country: "Latvia" } // only Igor can delete this city if he want, beacose its not in scandinavia xD
+    { name: "Reykjavik",  x: -3.28, z: -3.02, fullName: "Reykjavik Airport",           country: "Iceland" },
+    { name: "Bergen",     x: -3.7,  z: -0.1,  fullName: "Bergen Airport, Flesland",     country: "Norway" },
+    { name: "Trondheim",  x: -2.4,  z: -1.0,  fullName: "Trondheim Airport, Værnes",    country: "Norway" },
+    { name: "Stavanger",  x: -3.79, z: 0.4,   fullName: "Stavanger Airport, Sola",      country: "Norway" },
+    { name: "Tromsø",     x: -0.2,  z: -3.0,  fullName: "Tromsø Airport, Langnes",      country: "Norway" },
+    { name: "Oslo",       x: -2.56, z: 0.25,  fullName: "Oslo Airport, Gardermoen",     country: "Norway" },
+    { name: "Malmö",      x: -2.23, z: 1.9,   fullName: "Malmö Sturup Airport",         country: "Sweden" },
+    { name: "Umeå",       x: -0.2,  z: -1.04, fullName: "Umeå Airport",                 country: "Sweden" },
+    { name: "Kiruna",     x: -0.26, z: -2.6,  fullName: "Kiruna Airport",               country: "Sweden" },
+    { name: "Gothenburg", x: -2.4,  z: 1.06,  fullName: "Gothenburg-Landvetter Airport",country: "Sweden" },
+    { name: "Stockholm",  x: -0.80, z: 0.60,  fullName: "Stockholm-Arlanda Airport",    country: "Sweden" },
+    { name: "Rovaniemi",  x: 0.90,  z: -2.00, fullName: "Rovaniemi Airport",            country: "Finland" },
+    { name: "Oulu",       x: 0.66,  z: -1.44, fullName: "Oulu Airport",                 country: "Finland" },
+    { name: "Tampere",    x: 0.38,  z: -0.18, fullName: "Tampere-Pirkkala Airport",     country: "Finland" },
+    { name: "Turku",      x: 0.12,  z: 0.08,  fullName: "Turku Airport",                country: "Finland" },
+    { name: "Helsinki",   x: 0.74,  z: 0.20,  fullName: "Helsinki Vantaa Airport",      country: "Finland" },
+    { name: "Tallinn",    x: 0.75,  z: 0.50,  fullName: "Lennart Meri Tallinn Airport", country: "Estonia" },
+    { name: "Kopenhagen", x: -2.5,  z: 1.7,   fullName: "Copenhagen Kastrup Airport",   country: "Denmark" },
+    { name: "Alborg",     x: -2.85, z: 1.2,   fullName: "Aalborg Airport",              country: "Denmark" },
+    { name: "Riga",       x: 0.55,  z: 1.35,  fullName: "Riga International Airport",   country: "Latvia" } // only Igor can delete this city if he want, beacose its not in scandinavia xD
 ];
 
 window.toriAirports = airports;

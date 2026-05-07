@@ -447,6 +447,7 @@ class ToriGameOverPage extends HTMLElement {
     localStorage.removeItem(STORAGE.PLAYER_ID);
     localStorage.removeItem(STORAGE.USERNAME);
     localStorage.removeItem(STORAGE.GAME_ID);
+    localStorage.removeItem(STORAGE.MERCHANT_MET);
 
     document.body.style.transition = "opacity 0.6s ease";
     document.body.style.opacity = "0";

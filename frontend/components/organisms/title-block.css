@@ -1,28 +1,25 @@
-tori-title-block {
+title-block {
   display: block;
   text-align: right;
+  margin-bottom: 1.5rem;
 }
 
-tori-title-block h1 {
+title-block h1 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2.6rem, 6.2vw, 5.4rem);
+  font-size: 4rem; 
   letter-spacing: 0.04em;
   line-height: 1.1;
   color: var(--c-ink);
-  text-shadow:
-    0 2px 0 rgba(0, 0, 0, 0.55),
-    0 6px 24px rgba(0, 0, 0, 0.7),
-    0 0 60px rgba(230, 184, 92, 0.18);
 }
 
-tori-title-block p {
+title-block p {
   margin: 0.6rem 0 0;
   font-family: var(--font-body);
-  font-size: clamp(0.7rem, 1vw, 0.95rem);
+  font-size: 0.7rem;
   letter-spacing: 0.4em;
   text-transform: uppercase;
-  opacity: 0.78;
+  opacity: 0.80;
   font-style: italic;
 }

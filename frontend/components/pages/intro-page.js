@@ -2,12 +2,13 @@ import "../molecules/dialog-box.js";
 import "../molecules/character-sprite.js";
 import "../organisms/vn-scene.js";
 
+// Hardcoded but this will not change in release
 const PAGES = [
   {
     character: "tori",
     expression: "happy",
     lines: [
-      "Hi there, pilot! I'm Tori — welcome aboard!",
+      "Hi there, pilot! I'm Tori!! Welcome aboard!!!",
       "We fly for the friendly side of the Nordic aviation market.",
     ],
   },
@@ -15,24 +16,24 @@ const PAGES = [
     character: "tori",
     expression: "default",
     lines: [
-      "Each round I'll give you a riddle about a Nordic airport.",
-      "Click the airport on the map to lock in your answer.",
+      "Each round I'll we will recieve a riddle about a Nordic airport.",
+      "When you are confident in your answer, click the airport on the map to lock in your answer!",
     ],
   },
   {
     character: "tori",
     expression: "default",
     lines: [
-      "Right answer: full points, your plane heads straight there.",
-      "Wrong answer: you detour to the real one — the further off you guessed, the more points and fuel you lose.",
+      "Correct answer: full points, your plane heads straight to selected airport.",
+      "Wrong answer: you detour to the real one. The further off you guessed, the more points and fuel you lose.",
     ],
   },
   {
     character: "tori",
     expression: "happy",
     lines: [
-      "Stuck on a riddle? Fly to the Helsinki Tori — there's a merchant there who'll sell you the answer.",
-      "It costs a turn, though — you'll skip the next round to come pick it up.",
+      "Stuck on a riddle? Fly to the Helsinki Tori. There's a merchant there who'll sell you the answer.",
+      "It costs a turn, though. You'll skip the next round to come pick it up.",
     ],
   },
   {
@@ -40,7 +41,7 @@ const PAGES = [
     expression: "smile",
     lines: [
       "Hmph! So you're the new pilot?",
-      "I'm Lumi. I fly for the rival airline — and I don't miss.",
+      "I'm Lumi. I fly for the rival airline, and I don't miss!!",
     ],
   },
   {
@@ -59,7 +60,7 @@ const PAGES = [
       { character: "lumi", expression: "smile", position: "right" },
     ],
     speaker: "lumi",
-    lines: ["Don't bother trying. The skies are mine — heh~"],
+    lines: ["Don't bother trying. The skies are mine, heh~"],
   },
   {
     character: "tori",
@@ -253,6 +254,7 @@ class ToriIntroPage extends HTMLElement {
     }
     document.body.style.transition = "opacity 0.6s ease";
     document.body.style.opacity = "0";
+    // Smooth transition
     setTimeout(() => {
       window.location.href = "map.html";
     }, 600);

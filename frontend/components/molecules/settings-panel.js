@@ -79,4 +79,4 @@ class ToriSettingsPanel extends HTMLElement {
   }
 }
 
-customElements.define("tori-settings-panel", ToriSettingsPanel);
+customElements.define("settings-panel", ToriSettingsPanel);

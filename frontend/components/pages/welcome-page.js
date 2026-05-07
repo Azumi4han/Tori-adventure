@@ -22,42 +22,43 @@ class ToriWelcomePage extends HTMLElement {
     if (this._rendered) return;
     this._rendered = true;
     this.innerHTML = `
-      <tori-title-block title="Tori Adventure" subtitle="A Scandinavian Sky Riddle"></tori-title-block>
-      <tori-main-menu>
-        <tori-menu-item action="new-game">New Game</tori-menu-item>
-        <tori-menu-item action="continue">Continue</tori-menu-item>
-        <tori-menu-item action="controls">Controls</tori-menu-item>
-        <tori-menu-item action="credits">Credits</tori-menu-item>
-        <tori-menu-item action="settings">Settings</tori-menu-item>
-      </tori-main-menu>
-      <tori-modal id="login-modal" title="Pilot login" locked>
-        <tori-login-panel></tori-login-panel>
-      </tori-modal>
-      <tori-modal id="picker-modal" title="Saves">
-        <tori-slot-picker></tori-slot-picker>
-      </tori-modal>
-      <tori-modal id="credits-modal" title="Credits">
-        <tori-credits-panel></tori-credits-panel>
-      </tori-modal>
-      <tori-modal id="controls-modal" title="Controls">
-        <tori-controls-panel></tori-controls-panel>
-      </tori-modal>
-      <tori-modal id="settings-modal" title="Settings">
-        <tori-settings-panel></tori-settings-panel>
-      </tori-modal>
+      <title-block title="Tori Adventure" subtitle="A Scandinavian Sky Riddle"></title-block>
+      <main-menu>
+        <menu-item action="new-game">New Game</menu-item>
+        <menu-item action="continue">Continue</menu-item>
+        <menu-item action="controls">Controls</menu-item>
+        <menu-item action="credits">Credits</menu-item>
+        <menu-item action="settings">Settings</menu-item>
+      </main-menu>
+      <game-modal id="login-modal" title="Pilot login" locked>
+        <login-panel></login-panel>
+      </game-modal>
+      <game-modal id="picker-modal" title="Saves">
+        <slot-picker></slot-picker>
+      </game-modal>
+      <game-modal id="credits-modal" title="Credits">
+        <credits-panel></credits-panel>
+      </game-modal>
+      <game-modal id="controls-modal" title="Controls">
+        <controls-panel></controls-panel>
+      </game-modal>
+      <game-modal id="settings-modal" title="Settings">
+        <settings-panel></settings-panel>
+      </game-modal>
       <audio id="bgm" src="assets/sounds/main_screen.mp3" loop preload="auto"></audio>
     `;
 
     this._bgm = this.querySelector("#bgm");
     this._loginModal = this.querySelector("#login-modal");
-    this._loginPanel = this._loginModal.querySelector("tori-login-panel");
+    this._loginPanel = this._loginModal.querySelector("login-panel");
     this._pickerModal = this.querySelector("#picker-modal");
-    this._slotPicker = this._pickerModal.querySelector("tori-slot-picker");
+    this._slotPicker = this._pickerModal.querySelector("slot-picker");
     this._creditsModal = this.querySelector("#credits-modal");
     this._controlsModal = this.querySelector("#controls-modal");
     this._settingsModal = this.querySelector("#settings-modal");
+   // console.log(this._settingsModal);
     this._settingsPanel = this._settingsModal.querySelector(
-      "tori-settings-panel",
+      "settings-panel",
     );
 
     this._initAudio();
@@ -155,6 +156,7 @@ class ToriWelcomePage extends HTMLElement {
       await this._handleNewGame();
     } else if (action === "continue") {
       if (!this._requireLogin()) return;
+      // console.log("continue")
       await this._handleContinue();
     } else if (action === "controls") {
       this._controlsModal.open();
@@ -214,7 +216,7 @@ class ToriWelcomePage extends HTMLElement {
     try {
       saves = await api.getSaves(playerId);
     } catch (err) {
-      this._showError("Could not reach server. Is the backend running on :8000?");
+      this._showError("Could not reach server, check your internet connection");
       return;
     }
     this._pickerModal.setAttribute("title", "Continue");
@@ -255,4 +257,4 @@ class ToriWelcomePage extends HTMLElement {
   }
 }
 
-customElements.define("tori-welcome-page", ToriWelcomePage);
+customElements.define("welcome-page", ToriWelcomePage);

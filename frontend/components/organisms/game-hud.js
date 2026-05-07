@@ -10,40 +10,40 @@ const DEFAULT_VOLUME = 0.5;
 
 class ToriGameHud extends HTMLElement {
   connectedCallback() {
+    const savedVolume = parseFloat(localStorage.getItem(VOLUME_KEY));
+    const volume = Number.isFinite(savedVolume) ? savedVolume : DEFAULT_VOLUME;
+    const muted = localStorage.getItem(MUTED_KEY) === "true";
+
     if (this._rendered) return;
     this._rendered = true;
 
     this.innerHTML = `
-      <div class="tori-hud-buttons">
-        <button type="button" class="tori-hud-btn" data-action="controls">Controls</button>
-        <button type="button" class="tori-hud-btn" data-action="settings">Settings</button>
-        <button type="button" class="tori-hud-btn" data-action="exit">Exit</button>
+      <div class="hud-buttons">
+        <button type="button" class="hud-button" data-action="controls">Controls</button>
+        <button type="button" class="hud-button" data-action="settings">Settings</button>
+        <button type="button" class="hud-button" data-action="exit">Exit</button>
       </div>
-      <tori-modal id="hud-settings-modal" title="Settings">
-        <tori-settings-panel></tori-settings-panel>
-      </tori-modal>
-      <tori-modal id="hud-controls-modal" title="Controls">
-        <tori-controls-panel></tori-controls-panel>
-      </tori-modal>
-      <tori-modal id="hud-exit-modal" title="Quit to main menu?">
-        <p class="tori-hud-confirm-text">Your current run will be lost.</p>
-        <div class="tori-hud-confirm-actions">
+      <modal id="hud-settings-modal" title="Settings">
+        <settings-panel></settings-panel>
+      </modal>
+      <modal id="hud-controls-modal" title="Controls">
+        <controls-panel></controls-panel>
+      </modal>
+      <modal id="hud-exit-modal" title="Quit to main menu?">
+        <p class="hud-confirm-text">Your current run will be lost.</p>
+        <div class="hud-confirm-actions">
           <tori-button data-confirm="cancel">Stay</tori-button>
           <tori-button data-confirm="quit">Quit</tori-button>
         </div>
-      </tori-modal>
-      <audio class="tori-hud-bgm" src="assets/sounds/game_bg.mp3" loop preload="auto"></audio>
+      </modal>
+      <audio class="hud-bgm" src="assets/sounds/game_bg.mp3" loop preload="auto"></audio>
     `;
 
-    this._bgm = this.querySelector(".tori-hud-bgm");
+    this._bgm = this.querySelector(".hud-bgm");
     this._settingsModal = this.querySelector("#hud-settings-modal");
     this._controlsModal = this.querySelector("#hud-controls-modal");
     this._exitModal = this.querySelector("#hud-exit-modal");
-    this._settingsPanel = this._settingsModal.querySelector("tori-settings-panel");
-
-    const savedVolume = parseFloat(localStorage.getItem(VOLUME_KEY));
-    const volume = Number.isFinite(savedVolume) ? savedVolume : DEFAULT_VOLUME;
-    const muted = localStorage.getItem(MUTED_KEY) === "true";
+    this._settingsPanel = this._settingsModal.querySelector("settings-panel");
 
     this._bgm.volume = volume;
     this._bgm.muted = muted;
@@ -53,7 +53,7 @@ class ToriGameHud extends HTMLElement {
     this._tryPlayBgm();
 
     // Make sure we have all buttons
-    this.querySelectorAll(".tori-hud-btn").forEach((btn) => {
+    this.querySelectorAll(".hud-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const action = btn.dataset.action;
         if (action === "settings") this._settingsModal.open();
@@ -110,7 +110,7 @@ class ToriGameHud extends HTMLElement {
     //this.background_music.default().pause();
     this._bgm.pause();
     const overlay = document.createElement("div");
-    overlay.className = "tori-hud-fade";
+    overlay.className = "hud-fade";
     document.body.appendChild(overlay);
 
     requestAnimationFrame(() => overlay.classList.add("active"));
@@ -121,4 +121,4 @@ class ToriGameHud extends HTMLElement {
   }
 }
 
-customElements.define("tori-game-hud", ToriGameHud);
+customElements.define("game-hud", ToriGameHud);

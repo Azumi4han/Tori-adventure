@@ -4,7 +4,7 @@ const SLOT_AVATARS = [
   { src: "assets/images/characters/merchant/merchant_default.PNG", alt: "Merchant" },
 ];
 
-class ToriSlotPicker extends HTMLElement {
+class SlotPicker extends HTMLElement {
   connectedCallback() {
     if (this._rendered) return;
     this._rendered = true;
@@ -36,14 +36,15 @@ class ToriSlotPicker extends HTMLElement {
       card.className = `slot-card slot-${idx + 1}`;
       card.dataset.gameId = save.id;
       const date = save.last_played
-        ? new Date(save.last_played).toLocaleString()
-        : "—";
+      // Finland time
+        ? new Date(save.last_played).toLocaleString("fi-FI")
+        : "-";
       const lumiScore = save.bot_points ?? 0;
       card.innerHTML = `
         <img class="slot-avatar" src="${avatar.src}" alt="${avatar.alt}" />
         <span class="slot-info">
           <span class="slot-num">Slot ${idx + 1} &middot; ${avatar.alt}</span>
-          <span class="slot-loc">${save.location ?? "—"}</span>
+          <span class="slot-loc">${save.location ?? "-"}</span>
           <span class="slot-stats">You ${save.total_points ?? 0} &middot; Lumi ${lumiScore} &middot; ${save.airplane_budget ?? 0} flights left</span>
         </span>
         <span class="slot-date">${date}</span>
@@ -61,4 +62,4 @@ class ToriSlotPicker extends HTMLElement {
   }
 }
 
-customElements.define("tori-slot-picker", ToriSlotPicker);
+customElements.define("slot-picker", SlotPicker);

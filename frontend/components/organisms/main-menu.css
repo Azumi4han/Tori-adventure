@@ -1,4 +1,4 @@
-tori-main-menu {
+main-menu {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
@@ -6,7 +6,7 @@ tori-main-menu {
 }
 
 @media (max-width: 700px) {
-  tori-main-menu {
+  main-menu {
     width: 80vw;
   }
 }

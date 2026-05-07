@@ -34,6 +34,10 @@ a:hover {
   text-decoration: underline;
 }
 
+/**
+Do not show component until it's fully loaded
+More info: https://css-tricks.com/almanac/pseudo-selectors/d/defined/
+**/
 :not(:defined) {
   visibility: hidden;
 }
@@ -45,19 +49,4 @@ body::before {
   background: url("../assets/images/plane.png") center/cover no-repeat;
   filter: brightness(0.72) saturate(0.88) contrast(1.05);
   z-index: 0;
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse at 30% 50%,
-      transparent 35%,
-      rgba(0, 0, 0, 0.5) 100%
-    ),
-    linear-gradient(to right, rgba(0, 0, 0, 0) 35%, rgba(5, 12, 22, 0.55) 100%);
 }

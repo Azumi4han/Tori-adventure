@@ -1,32 +1,28 @@
-tori-welcome-page {
-  position: relative;
-  z-index: 10;
-  display: grid;
-  grid-template-areas:
-    "title"
-    "menu";
-  grid-template-rows: auto 1fr;
+welcome-page {
   height: 100vh;
   width: 100%;
   padding: 7vh 6vw;
+  display: flex;
+  flex-direction: column;
+  align-items: end;
   box-sizing: border-box;
 }
 
-tori-welcome-page > tori-title-block {
+welcome-page > title-block {
   grid-area: title;
   justify-self: end;
   max-width: 60ch;
   animation: tori-fade-down 1.4s ease-out both;
 }
 
-tori-welcome-page > tori-main-menu {
+welcome-page > tori-main-menu {
   grid-area: menu;
   align-self: center;
   justify-self: end;
   animation: tori-fade-right 1.6s ease-out 0.3s both;
 }
 
-tori-welcome-page > audio {
+welcome-page > audio {
   display: none;
 }
 
@@ -67,10 +63,10 @@ tori-welcome-page > audio {
 }
 
 @media (max-width: 700px) {
-  tori-welcome-page {
+  welcome-page {
     padding: 5vh 5vw;
   }
-  tori-welcome-page > tori-title-block {
+  welcome-page > title-block {
     max-width: 100%;
   }
 }

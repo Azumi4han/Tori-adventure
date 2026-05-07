@@ -8,7 +8,7 @@ const PAGES = [
     expression: "happy",
     lines: [
       "We did it, pilot!",
-      "Our airline took the Nordic skies — Lumi's company can pack it up.",
+      "Our airline took the Nordic skies - Lumi's company can pack it up.",
     ],
   },
   {

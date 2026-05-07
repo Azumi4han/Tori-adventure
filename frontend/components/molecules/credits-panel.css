@@ -27,3 +27,9 @@ tori-credits-panel .note {
   font-style: italic;
   font-size: 0.9rem;
 }
+
+.developers {
+    display: flex;
+    flex-direction: row;
+    gap: 2rem;
+}

@@ -46,10 +46,11 @@ const CLOSING_PAGE = {
   character: "tori",
   expression: "happy",
   lines: [
-    "Don't mind her. Trust the merchant — he's the best in the trade.",
+    "Don't mind her. Trust the merchant. He's the best in the trade.",
   ],
 };
 
+// Idk I found it funny to have 50% chance to meet lumi at tori
 function buildIntroPages() {
   const pages = [...BASE_INTRO_PAGES];
   if (Math.random() < LUMI_CHANCE) pages.push(LUMI_INTERRUPT);
@@ -84,7 +85,7 @@ class ToriShopPage extends HTMLElement {
         <tori-dialog-box></tori-dialog-box>
       </tori-vn-scene>
       <section class="tori-shop-card hidden">
-        <h2 class="tori-shop-title">Helsinki Tori &mdash; Merchant's Stand</h2>
+        <h2 class="tori-shop-title">Helsinki Tori - Merchant's Stand</h2>
         <p class="tori-shop-pitch">
           Welcome, pilot. Stuck on a riddle, are we?
           For a single turn, I'll hand you the answer to the one in your pocket.

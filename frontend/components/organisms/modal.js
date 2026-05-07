@@ -1,6 +1,10 @@
 import "../atoms/button.js";
 // https://jsfiddle.net/kumarmuthaliar/GG9Sa/1/ 
-class ToriModal extends HTMLElement {
+
+/**
+ * Floating modal currently used only in settings and credits
+ */
+class GameModal extends HTMLElement {
   connectedCallback() {
     if (this._rendered) return;
     this._rendered = true;
@@ -58,4 +62,4 @@ class ToriModal extends HTMLElement {
   }
 }
 
-customElements.define("tori-modal", ToriModal);
+customElements.define("game-modal", GameModal);

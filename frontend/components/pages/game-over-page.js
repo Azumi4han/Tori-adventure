@@ -96,7 +96,7 @@ const PAGES = [
     horror: true,
     lines: [
       "Debts. Lawyers. The bank knocking on my door.",
-      "Everything I built — gone. Because of you.",
+      "Everything I built - gone. Because of you.",
     ],
   },
   {
@@ -167,9 +167,9 @@ class ToriGameOverPage extends HTMLElement {
       <div class="tori-final-blackout">
         <div class="tori-credits">
           <h1>Tori Adventure</h1>
-          <p class="tori-credits-line">art &amp; writing &mdash; AzumiChan</p>
-          <p class="tori-credits-line">frontend &mdash; Erik-koi</p>
-          <p class="tori-credits-line">backend &mdash; Mhenriksson</p>
+          <p class="tori-credits-line">art &amp; writing - AzumiChan</p>
+          <p class="tori-credits-line">frontend - Erik-koi</p>
+          <p class="tori-credits-line">backend - Mhenriksson</p>
           <p class="tori-credits-tag">Press exit, if you can.</p>
           <button type="button" class="tori-credits-exit" data-action="exit">Exit</button>
         </div>

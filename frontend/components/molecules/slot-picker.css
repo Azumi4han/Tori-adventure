@@ -1,21 +1,21 @@
-tori-slot-picker {
+slot-picker {
   display: block;
   font-family: var(--font-body);
   color: var(--c-ink);
 }
 
-tori-slot-picker .slot-prompt {
+slot-picker .slot-prompt {
   margin: 0 0 0.9rem;
   color: var(--c-ink-soft);
 }
 
-tori-slot-picker .slots {
+slot-picker .slots {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
 }
 
-tori-slot-picker .slot-card {
+slot-picker .slot-card {
   display: flex;
   align-items: center;
   gap: 0.9rem;
@@ -30,25 +30,19 @@ tori-slot-picker .slot-card {
   transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
 }
 
-tori-slot-picker .slot-card:hover {
-  background: rgba(20, 30, 45, 0.78);
+slot-picker .slot-card:hover {
   border-color: var(--c-accent);
-  transform: translateY(-1px);
 }
 
-tori-slot-picker .slot-avatar {
+slot-picker .slot-avatar {
   flex-shrink: 0;
   width: 64px;
   height: 64px;
   object-fit: cover;
   object-position: top center;
-  border-radius: 50%;
-  border: 2px solid var(--c-accent-soft);
-  background: rgba(10, 18, 28, 0.55);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
-tori-slot-picker .slot-info {
+slot-picker .slot-info {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -56,7 +50,7 @@ tori-slot-picker .slot-info {
   min-width: 0;
 }
 
-tori-slot-picker .slot-num {
+slot-picker .slot-num {
   font-family: var(--font-display);
   font-size: 0.78rem;
   letter-spacing: 0.16em;
@@ -64,7 +58,7 @@ tori-slot-picker .slot-num {
   color: var(--c-accent);
 }
 
-tori-slot-picker .slot-loc {
+slot-picker .slot-loc {
   font-size: 1.05rem;
   color: var(--c-ink);
   overflow: hidden;
@@ -72,12 +66,12 @@ tori-slot-picker .slot-loc {
   white-space: nowrap;
 }
 
-tori-slot-picker .slot-stats {
+slot-picker .slot-stats {
   font-size: 0.88rem;
   color: var(--c-ink-soft);
 }
 
-tori-slot-picker .slot-date {
+slot-picker .slot-date {
   flex-shrink: 0;
   align-self: flex-start;
   font-size: 0.78rem;
@@ -85,7 +79,7 @@ tori-slot-picker .slot-date {
   white-space: nowrap;
 }
 
-tori-slot-picker .slot-empty {
+slot-picker .slot-empty {
   margin: 0.6rem 0 0;
   color: var(--c-ink-soft);
   font-style: italic;

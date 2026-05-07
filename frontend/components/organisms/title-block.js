@@ -15,4 +15,4 @@ class ToriTitleBlock extends HTMLElement {
   }
 }
 
-customElements.define("tori-title-block", ToriTitleBlock);
+customElements.define("title-block", ToriTitleBlock);

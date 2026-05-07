@@ -15,4 +15,4 @@ class ToriMenuItem extends HTMLElement {
   }
 }
 
-customElements.define("tori-menu-item", ToriMenuItem);
+customElements.define("menu-item", ToriMenuItem);

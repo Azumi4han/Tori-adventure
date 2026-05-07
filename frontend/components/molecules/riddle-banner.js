@@ -51,6 +51,7 @@ class ToriRiddleBanner extends HTMLElement {
         );
         return;
       }
+      // Why we should use https://www.w3schools.com/Jsref/met_win_requestanimationframe.asp
       this._rafId = requestAnimationFrame(tick);
     };
     this._rafId = requestAnimationFrame(tick);

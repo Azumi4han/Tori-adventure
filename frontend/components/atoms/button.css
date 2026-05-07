@@ -13,14 +13,11 @@ tori-button > button {
     font-style: italic;
     letter-spacing: 0.04em;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
 }
 
 tori-button > button:hover {
-    background: rgba(50, 100, 160, 0.9);
-    border-color: var(--c-accent);
+    background: rgba(50, 100, 160, 1);
+    border-color: black;
 }
 
-tori-button > button:active {
-    transform: translateY(1px);
-}
+

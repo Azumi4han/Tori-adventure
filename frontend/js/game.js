@@ -1,11 +1,6 @@
 import { api, STORAGE, DIFFICULTY_FLIGHTS } from "./api.js";
 
-const RIDDLE_SECONDS = 18;
 const ROUND_END_DELAY_MS = 1500;
-const LUMI_ACCURACY = 0.7;
-const POINTS_CORRECT = 100;
-const FUEL_PER_ROUND = 500;
-const FUEL_PER_DISTANCE = 100;
 
 function getTotalFlights() {
   const d = localStorage.getItem(STORAGE.DIFFICULTY) || "normal";
@@ -51,7 +46,7 @@ class GameController {
     this.startBtn = document.querySelector("#tori-start-btn");
     this.shopBtn = document.querySelector("#tori-shop-btn");
     this.airports = window.toriAirports || [];
-
+    // Default
     this.state = {
       gameId: null,
       turn: 1,
@@ -68,7 +63,9 @@ class GameController {
   }
 
   async start() {
+    this.game_settings = await api.config();
     await this._loadState();
+    console.log("gameId after load:", this.state.gameId);
     this._renderHud();
 
     this.banner.addEventListener("timer-expired", () => this._handleAnswer(null));
@@ -83,7 +80,7 @@ class GameController {
   }
 
   _onShopClick() {
-    if (this._flyingToShop) return;
+    if (this._flyingToShop || this.state.turn >= this.state.totalTurns) return;
     this._flyingToShop = true;
     if (this.shopBtn) this.shopBtn.disabled = true;
     if (this.startBtn) this.startBtn.disabled = true;
@@ -91,6 +88,11 @@ class GameController {
     window.toriRoundActive = false;
     this.banner.stopTimer();
     this.banner.classList.remove("active");
+
+    // Persist the active riddle so the shop page can reveal the answer
+    if (this.currentRiddle) {
+      sessionStorage.setItem("tori.current_riddle", JSON.stringify(this.currentRiddle));
+    }
 
     const helsinki =
       this.airports.find((a) => a.name === "Helsinki") ||
@@ -106,7 +108,10 @@ class GameController {
 
     if (helsinki && typeof window.toriFlyTo === "function") {
       window.toriFlyTo(helsinki, navigate);
+      this._setCurrentLocation(helsinki);
+      this._saveProgress();
     } else {
+      this._saveProgress();
       navigate();
     }
   }
@@ -135,33 +140,40 @@ class GameController {
   }
 
   async _loadState() {
-    const gameId = parseInt(localStorage.getItem(STORAGE.GAME_ID), 10);
-    if (Number.isFinite(gameId)) this.state.gameId = gameId;
-
     const playerId = parseInt(localStorage.getItem(STORAGE.PLAYER_ID), 10);
-    if (Number.isFinite(playerId) && Number.isFinite(gameId)) {
-      try {
-        const saves = await api.getSaves(playerId);
-        const save = saves.find((s) => s.id === gameId);
-        if (save) {
-          this.state.fuelMax = save.co2_budget;
-          this.state.fuel = Math.max(0, save.co2_budget - save.co2_consumed);
-          this.state.score = save.total_points;
-          this.state.rivalScore = save.bot_points || 0;
-          const remaining = save.airplane_budget;
-          this.state.totalTurns = getTotalFlights();
-          this.state.turn = Math.max(1, getTotalFlights() - remaining + 1);
-          if (save.location) this.state.location = save.location;
-        }
-      } catch (err) {
-        console.warn("Could not load save state:", err);
-      }
+    if (!Number.isFinite(playerId)) {
+      window.location.href = "index.html";
+      return;
     }
 
-    const startAirport =
-      this._findAirportByLocation(this.state.location) ||
-      this._findAirportByKey("helsinki");
-    if (startAirport) this._setCurrentLocation(startAirport);
+    const gameId = parseInt(localStorage.getItem(STORAGE.GAME_ID), 10);
+    let save = null;
+
+    if (Number.isFinite(gameId)) {
+      const saves = await api.getSaves(playerId);
+      save = saves.find(s => s.id === gameId) ?? null;
+    }
+
+    if (!save) {
+      save = await api.newGame(playerId, getTotalFlights());
+      localStorage.setItem(STORAGE.GAME_ID, String(save.id));
+    }
+
+    this.state.gameId       = save.id;
+    this.state.fuelMax      = save.co2_budget;
+    this.state.fuel         = Math.max(0, save.co2_budget - save.co2_consumed);
+    this.state.score        = save.total_points ?? 0;
+    this.state.rivalScore   = save.bot_points   ?? 0;
+    this.state.totalTurns   = getTotalFlights();
+    this.state.turn         = Math.max(1, getTotalFlights() - save.airplane_budget + 1);
+    this.state.location     = save.location || "Helsinki Vantaa";
+
+    if (save.current_riddle_question) {
+      this.currentRiddle = { question: save.current_riddle_question };
+    }
+
+    const airport = this._findAirportByLocation(this.state.location) ?? this._findAirportByKey("helsinki");
+    if (airport) this._setCurrentLocation(airport);
   }
 
   _findAirportByLocation(locStr) {
@@ -191,40 +203,19 @@ class GameController {
   }
 
   async _startRound() {
-    if (this.state.turn > this.state.totalTurns) {
-      this._endGame();
-      return;
-    }
-    this.currentRiddle = await this._fetchPlayableRiddle();
-    this.banner.setAttribute("text", this.currentRiddle.question);
-    this.banner.classList.add("active");
-    this.banner.startTimer(RIDDLE_SECONDS);
-    this.unlocked = true;
-    window.toriRoundActive = true;
-  }
-
-  async _fetchPlayableRiddle() {
-    const currentKey = cityKey(this.state.location);
-    for (let i = 0; i < 8; i++) {
-      try {
-        const r = await api.riddle();
-        const answerKey = cityKey(r.answer);
-        if (PLAYABLE_KEYS.has(answerKey) && answerKey !== currentKey) return r;
-      } catch (err) {
-        return {
-          question: "(Could not reach the riddle service.)",
-          answer: "Helsinki Vantaa Airport",
-        };
+      if (this.state.turn > this.state.totalTurns) {
+          this._endGame();
+          return;
       }
-    }
-    try {
-      return await api.riddle();
-    } catch {
-      return {
-        question: "(Could not reach the riddle service.)",
-        answer: "Helsinki Vantaa Airport",
-      };
-    }
+
+      // Reuse saved riddle on reload, otherwise fetch a new one
+      if (!this.currentRiddle) this.currentRiddle = await api.riddle(this.state.gameId);
+
+      this.banner.setAttribute("text", this.currentRiddle.question);
+      this.banner.classList.add("active");
+      this.banner.startTimer(this.game_settings.riddle_seconds);
+      this.unlocked = true;
+      window.toriRoundActive = true;
   }
 
   _findAirportByKey(key) {
@@ -235,66 +226,47 @@ class GameController {
 
   async _handleAnswer(airport) {
     if (!this.unlocked) return;
+
     this.unlocked = false;
     window.toriRoundActive = false;
+
     this.banner.stopTimer();
     this.banner.classList.remove("active");
 
-    const correctKey = cityKey(this.currentRiddle.answer);
-    const playerKey = airport
-      ? cityKey(airport.name) || cityKey(airport.fullName)
+    const answer = airport
+      ? cityKey(airport.name || airport.fullName)
       : null;
-    const correct = playerKey !== null && playerKey === correctKey;
-    const correctAirport = this._findAirportByKey(correctKey);
 
-    let distance = 0;
-    if (airport && correctAirport && !correct) {
-      const dx = airport.x - correctAirport.x;
-      const dz = airport.z - correctAirport.z;
-      distance = Math.sqrt(dx * dx + dz * dz);
-    }
-
-    let pointsDelta = 0;
-    let fuelCost = FUEL_PER_ROUND;
-
-    if (airport === null) {
-      pointsDelta = -50;
-      fuelCost = FUEL_PER_ROUND + 100;
-    } else if (correct) {
-      pointsDelta = POINTS_CORRECT;
-    } else {
-      pointsDelta = -Math.round(10 * distance);
-      fuelCost = FUEL_PER_ROUND + Math.round(distance * FUEL_PER_DISTANCE);
-    }
-
-    let lumiCorrect;
+    let res;
+    // submit turn
     try {
-      const botResp = await api.bot();
-      lumiCorrect = !!botResp.correct;
+      res = await api.submitTurn(this.state.gameId, airport ? airport.ident : null);
+      this.currentRiddle = null;
     } catch (err) {
-      lumiCorrect = Math.random() < LUMI_ACCURACY;
-    }
-    const lumiPoints = lumiCorrect ? POINTS_CORRECT : 0;
-
-    this.state.score += pointsDelta;
-    this.state.fuel = Math.max(0, this.state.fuel - fuelCost);
-    this.state.rivalScore += lumiPoints;
-    if (correctAirport) {
-      this._setCurrentLocation(correctAirport);
+      console.warn("submitTurn failed", err);
+      return;
     }
 
+    this.state.score += res.player_points;
+    this.state.rivalScore += res.bot_points;
+
+    // update location only if correct
+    if (res.correct && airport) {
+      this._setCurrentLocation(airport);
+    }
+
+    // Lumi expression idk, fun
     let expression;
-    if (airport === null) {
-      expression = "smug";
-    } else if (correct && lumiCorrect) {
+    if (res.correct && res.bot_points > 0) {
       expression = "confused";
-    } else if (correct && !lumiCorrect) {
+    } else if (res.correct && res.bot_points === 0) {
       expression = "cry";
-    } else if (!correct && lumiCorrect) {
+    } else if (!res.correct && res.bot_points > 0) {
       expression = "smug";
     } else {
       expression = "confused";
     }
+
     this.lumiReaction.show(expression);
 
     this._renderHud();
@@ -303,17 +275,96 @@ class GameController {
     setTimeout(() => {
       this.state.turn++;
       this._renderHud();
+
       if (this.state.turn > this.state.totalTurns) {
         this._endGame();
         return;
       }
+
       this._dimMarkers();
       this._showStartBtn("Next round");
     }, ROUND_END_DELAY_MS);
   }
 
+  // async _handleAnswer(airport) {
+  //   if (!this.unlocked) return;
+  //   this.unlocked = false;
+  //   window.toriRoundActive = false;
+  //   this.banner.stopTimer();
+  //   this.banner.classList.remove("active");
+
+  //   const correctKey = cityKey(this.currentRiddle.answer);
+  //   const playerKey = airport
+  //     ? cityKey(airport.name) || cityKey(airport.fullName)
+  //     : null;
+  //   const correct = playerKey !== null && playerKey === correctKey;
+  //   const correctAirport = this._findAirportByKey(correctKey);
+
+  //   let distance = 0;
+  //   // Calculate distance between two points
+  //   if (airport && correctAirport && !correct) {
+  //     const dx = airport.x - correctAirport.x;
+  //     const dz = airport.z - correctAirport.z;
+  //     distance = Math.sqrt(dx * dx + dz * dz);
+  //   }
+
+  //   let pointsDelta = 0;
+  //   let fuelCost = this.game_settings.fuel_per_round;
+
+  //   if (airport === null) {
+  //     pointsDelta = -50;
+  //     fuelCost = this.game_settings.fuel_per_round + 100;
+  //   } else if (correct) {
+  //     pointsDelta = this.game_settings.points_correct;
+  //   } else {
+  //     pointsDelta = -Math.round(10 * distance);
+  //     fuelCost = this.game_settings.fuel_per_round + Math.round(distance * this.game_settings.fuel_per_distance);
+  //   }
+
+  //   let lumiCorrect;
+  //   const botResp = await api.bot();
+  //   lumiCorrect = !!botResp.correct;
+  //   const lumiPoints = lumiCorrect ? this.game_settings.points_correct : 0;
+
+  //   this.state.score += pointsDelta;
+  //   this.state.fuel = Math.max(0, this.state.fuel - fuelCost);
+  //   this.state.rivalScore += lumiPoints;
+  //   if (correctAirport) {
+  //     this._setCurrentLocation(correctAirport);
+  //   }
+
+  //   //show expressions
+  //   let expression;
+  //   if (airport === null) {
+  //     expression = "smug";
+  //   } else if (correct && lumiCorrect) {
+  //     expression = "confused";
+  //   } else if (correct && !lumiCorrect) {
+  //     expression = "cry";
+  //   } else if (!correct && lumiCorrect) {
+  //     expression = "smug";
+  //   } else {
+  //     expression = "confused";
+  //   }
+  //   this.lumiReaction.show(expression);
+
+  //   this._renderHud();
+  //   this._saveProgress();
+
+  //   setTimeout(() => {
+  //     this.state.turn++;
+  //     this._renderHud();
+  //     if (this.state.turn > this.state.totalTurns) {
+  //       this._endGame();
+  //       return;
+  //     }
+  //     this._dimMarkers();
+  //     this._showStartBtn("Next round");
+  //   }, ROUND_END_DELAY_MS);
+  // }
+
   // Save current progress into DB
-  _saveProgress() {
+  async _saveProgress() {
     if (!this.state.gameId) return;
     api
       .saveGame({

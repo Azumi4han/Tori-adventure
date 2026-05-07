@@ -40,7 +40,11 @@ export const api = {
     request(`/delete/${gameId}`, { method: "DELETE" }),
   deletePlayer: (playerId) =>
     request(`/player/${playerId}`, { method: "DELETE" }),
-  riddle: () => request("/riddle"),
+  riddle: (gameId) => request(`/riddle?game_id=${gameId}`),
+  submitTurn: (gameId, answerIdent) => request("/submit-turn", { method: "POST", body: { game_id: gameId, answer_ident: answerIdent } }),
+  hint: (gameId) =>
+    request("/hint", { method: "POST", body: { game_id: gameId } }),
+  config: () => request("/config", { method: "GET" }),
 };
 
 export const STORAGE = {

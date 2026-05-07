@@ -5,7 +5,7 @@ def initialize_db():
     conn = get_connection()
     cursor = conn.cursor()
 
-    # Initialize player table
+    # PLAYER TABLE
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS player (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -14,17 +14,17 @@ def initialize_db():
         )
     """)
 
-    cursor.execute(
-        """
+    # add password if missing
+    cursor.execute("""
         SELECT COUNT(*) FROM information_schema.COLUMNS
         WHERE TABLE_SCHEMA = DATABASE()
           AND TABLE_NAME = 'player'
           AND COLUMN_NAME = 'password'
-        """
-    )
+    """)
     if cursor.fetchone()[0] == 0:
         cursor.execute("ALTER TABLE player ADD COLUMN password VARCHAR(255)")
 
+    # GAME TABLE (check the db_table.drawio)
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS game (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -41,34 +41,35 @@ def initialize_db():
         )
     """)
 
-    cursor.execute(
-        """
+    # check + add bot_points
+    cursor.execute("""
         SELECT COUNT(*) FROM information_schema.COLUMNS
         WHERE TABLE_SCHEMA = DATABASE()
           AND TABLE_NAME = 'game'
           AND COLUMN_NAME = 'bot_points'
-        """
-    )
+    """)
     if cursor.fetchone()[0] == 0:
         cursor.execute("ALTER TABLE game ADD COLUMN bot_points INT DEFAULT 0")
 
-    cursor.execute(
-        """
+    # current riddle question
+    cursor.execute("""
         SELECT COUNT(*) FROM information_schema.COLUMNS
         WHERE TABLE_SCHEMA = DATABASE()
           AND TABLE_NAME = 'game'
-          AND COLUMN_NAME = 'last_played'
-        """
-    )
+          AND COLUMN_NAME = 'current_riddle_question'
+    """)
     if cursor.fetchone()[0] == 0:
-        cursor.execute(
-            """
-            ALTER TABLE game
-            ADD COLUMN last_played DATETIME
-                DEFAULT CURRENT_TIMESTAMP
-                ON UPDATE CURRENT_TIMESTAMP
-            """
-        )
+        cursor.execute("ALTER TABLE game ADD COLUMN current_riddle_question TEXT")
+
+    # current riddle answer
+    cursor.execute("""
+        SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'game'
+          AND COLUMN_NAME = 'current_riddle_answer'
+    """)
+    if cursor.fetchone()[0] == 0:
+        cursor.execute("ALTER TABLE game ADD COLUMN current_riddle_answer VARCHAR(255)")
 
     conn.commit()
     cursor.close()
@@ -119,7 +120,8 @@ def create_new_game(player_id, flights=5):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT ident FROM airport WHERE name = 'Helsinki Vantaa Airport'")
-    start_location = cursor.fetchone()[0]
+    start_ident = cursor.fetchone()[0]
+    start_location = airport_name(start_ident)
     cursor.execute(
         """
         INSERT INTO game (co2_consumed, co2_budget, airplane_budget, total_points, location, player_id)
@@ -150,6 +152,7 @@ def _row_to_dict(row):
         "bot_points": getattr(row, "bot_points", 0),
         "location": row.location,
         "last_played": row.last_played.isoformat() if row.last_played else None,
+        "current_riddle_question": getattr(row, "current_riddle_question", None),  # add this
     }
 
 
@@ -177,6 +180,53 @@ def get_save_count(player_id):
     cur.close()
     conn.close()
     return count
+
+# Keep track what is current riddle
+def set_current_riddle(game_id, question, answer_ident):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        UPDATE game
+        SET current_riddle_question = %s,
+            current_riddle_answer = %s
+        WHERE id = %s
+        """,
+        (question, answer_ident, game_id),
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+
+# Get current riddle from db
+def get_current_riddle(game_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT current_riddle_question, current_riddle_answer FROM game WHERE id = %s",
+        (game_id,),
+    )
+    row = cur.fetchone()
+    cur.close()
+    conn.close()
+    if not row:
+        return None
+    return {"question": row[0], "answer": row[1]}
+
+# get airport coords
+def get_airport_coords(ident):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT latitude, longitude FROM airport WHERE ident = %s",
+        (ident,),
+    )
+    row = cur.fetchone()
+    cur.close()
+    conn.close()
+    if not row:
+        return None
+    return (float(row[0]), float(row[1]))
 
 def save_game(game_id, location, co2_consumed, airplane_budget, total_points, bot_points=0):
     """Save game according to the table.png"""
@@ -213,7 +263,8 @@ def get_loaded_games(player_id):
     conn = get_connection()
     cur = conn.cursor(named_tuple=True)
     cur.execute(
-        "SELECT id, co2_consumed, co2_budget, airplane_budget, total_points, bot_points, location, last_played "
+        "SELECT id, co2_consumed, co2_budget, airplane_budget, total_points, "
+        "bot_points, location, last_played, current_riddle_question "  # add field
         "FROM game WHERE player_id = %s ORDER BY id DESC LIMIT 3",
         (player_id,),
     )
@@ -255,3 +306,40 @@ def delete_player(player_id):
     conn.commit()
     cur.close()
     conn.close()
+
+
+def airport_ident(name):
+    """Get airport ident by the airport name"""
+    conn = get_connection()
+    cur  = conn.cursor()
+    cur.execute("SELECT ident FROM airport WHERE name = %s", (name,))
+    row = cur.fetchone()
+    cur.close()
+    return row[0] if row else None
+
+def get_game_by_id(game_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT id, co2_consumed, co2_budget, airplane_budget, total_points,
+               bot_points, location, current_riddle_answer
+        FROM game WHERE id = %s
+        """,
+        (game_id,),
+    )
+    row = cur.fetchone()
+    cur.close()
+    conn.close()
+    if row:
+        return {
+            "id": row[0],
+            "co2_consumed": row[1],
+            "co2_budget": row[2],
+            "airplane_budget": row[3],
+            "total_points": row[4],
+            "bot_points": row[5],
+            "location": row[6],
+            "current_riddle_answer": row[7],
+        }
+    return None

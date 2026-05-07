@@ -8,7 +8,7 @@ const PAGES = [
     expression: "happy",
     lines: [
       "We did it, pilot!",
-      "Our airline took the Nordic skies - Lumi's company can pack it up.",
+      "Our airline took the Nordic skies, Lumi's company can pack it up!!",
     ],
   },
   {
@@ -30,7 +30,7 @@ const PAGES = [
   {
     character: "tori",
     expression: "happy",
-    lines: ["Thanks for flying with us. The market is yours, captain."],
+    lines: ["Thanks for flying with us. The market is yours, captain!"],
   },
 ];
 

@@ -1,4 +1,4 @@
-class ToriLoginPanel extends HTMLElement {
+class LoginPanel extends HTMLElement {
   connectedCallback() {
     if (this._rendered) return;
     this._rendered = true;
@@ -44,8 +44,8 @@ class ToriLoginPanel extends HTMLElement {
   setBusy(busy) {
     if (!this._submit) return;
     this._submit.disabled = !!busy;
-    this._submit.textContent = busy ? "Signing in…" : "Sign in";
+    this._submit.textContent = busy ? "Signing in..." : "Sign in";
   }
 }
 
-customElements.define("tori-login-panel", ToriLoginPanel);
+customElements.define("login-panel", LoginPanel);

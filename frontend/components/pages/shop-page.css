@@ -37,13 +37,6 @@ tori-shop-page .tori-shop-card {
   border: 1px solid rgba(230, 184, 92, 0.45);
   border-radius: 4px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-  opacity: 1;
-  transition: opacity 0.5s ease;
-}
-
-tori-shop-page .tori-shop-card.hidden {
-  opacity: 0;
-  pointer-events: none;
 }
 
 tori-shop-page .tori-shop-title {
@@ -136,17 +129,14 @@ tori-shop-page .tori-shop-btn {
 tori-shop-page .tori-shop-btn:hover:not(:disabled) {
   background: rgba(245, 230, 200, 0.08);
   border-color: #f5e6c8;
-  transform: translateY(-1px);
 }
 
 tori-shop-page .tori-shop-btn.primary {
-  background: rgba(230, 184, 92, 0.16);
   border-color: rgba(230, 184, 92, 0.55);
   color: #ffe8b8;
 }
 
 tori-shop-page .tori-shop-btn.primary:hover:not(:disabled) {
-  background: rgba(230, 184, 92, 0.32);
   border-color: #e6b85c;
 }
 
@@ -163,7 +153,6 @@ tori-shop-page .tori-shop-btn:disabled {
 @media (max-width: 700px) {
   tori-shop-page .tori-shop-card {
     left: 50%;
-    transform: translate(-50%, -50%);
     width: 88vw;
   }
 }

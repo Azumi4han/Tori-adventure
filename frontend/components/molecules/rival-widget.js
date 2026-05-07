@@ -33,7 +33,7 @@ class ToriRivalWidget extends HTMLElement {
   }
 
   _sync() {
-    if (!this.isConnected) return;
+    if (!this._rendered) return;
     const youName =
       this.getAttribute("you-name") ||
       localStorage.getItem("tori.username") ||
@@ -44,34 +44,13 @@ class ToriRivalWidget extends HTMLElement {
 
     this.querySelector(".you-name").textContent = youName;
     this.querySelector(".them-name").textContent = rivalName;
-
-    if (this._lastYouScore !== undefined && youScore !== this._lastYouScore) {
-      this._flash(".you-score", youScore > this._lastYouScore ? "up" : "down");
-    }
-    if (
-      this._lastRivalScore !== undefined &&
-      rivalScore > this._lastRivalScore
-    ) {
-      this._flash(".them-score", "down");
-    }
-
     this.querySelector(".you-score").textContent = String(youScore);
     this.querySelector(".them-score").textContent = String(rivalScore);
-    this._lastYouScore = youScore;
-    this._lastRivalScore = rivalScore;
 
     const total = Math.max(youScore + rivalScore, 1);
     const youPct = (youScore / total) * 100;
     this.querySelector(".rival-bar-you").style.width = `${youPct}%`;
     this.querySelector(".rival-bar-them").style.width = `${100 - youPct}%`;
-  }
-
-  _flash(selector, direction) {
-    const el = this.querySelector(selector);
-    if (!el) return;
-    el.classList.remove("flash-up", "flash-down");
-    void el.offsetWidth;
-    el.classList.add(direction === "up" ? "flash-up" : "flash-down");
   }
 }
 

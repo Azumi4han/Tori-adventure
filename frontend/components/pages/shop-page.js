@@ -1,6 +1,7 @@
 import "../molecules/character-sprite.js";
 import "../molecules/dialog-box.js";
 import "../organisms/vn-scene.js";
+import { api, STORAGE } from "../../js/api.js";
 
 const HINT_TURN_COST = 1;
 const FIRST_VISIT_KEY = "tori.merchant_met";
@@ -274,10 +275,47 @@ class ToriShopPage extends HTMLElement {
     this._busy = true;
     this._buyBtn.disabled = true;
     this._backBtn.disabled = true;
-    this._feedback.textContent = "The merchant whispers the answer to you…";
+
+    const gameId = parseInt(localStorage.getItem(STORAGE.GAME_ID), 10);
+    if (!Number.isFinite(gameId)) {
+      this._showFeedback("Couldn't find your save. Head back to the map.");
+      this._resetBusy();
+      return;
+    }
+
+    try {
+      await api.hint(gameId);
+
+      // Read the riddle that game.js stashed before navigating here
+      const riddleRaw = sessionStorage.getItem("tori.current_riddle");
+      const riddle = riddleRaw ? JSON.parse(riddleRaw) : null;
+      const answer = riddle?.answer ?? "…the merchant forgot.";
+      sessionStorage.removeItem("tori.current_riddle");
+
+      this._showFeedback(`The merchant leans in: "${answer}"`);
+      await this._sleep(2600);
+      this._toMap();
+    } catch (err) {
+      if (err.status === 400) {
+        this._showFeedback("Not enough fuel to afford this. Fly more first.");
+      } else if (err.status === 404) {
+        this._showFeedback("Save not found. Try returning to the map.");
+      } else {
+        this._showFeedback("The merchant is unavailable. Try again later.");
+      }
+      this._resetBusy();
+    }
+  }
+
+  _resetBusy() {
+    this._busy = false;
+    this._buyBtn.disabled = false;
+    this._backBtn.disabled = false;
+  }
+
+  _showFeedback(text) {
+    this._feedback.textContent = text;
     this._feedback.classList.add("visible");
-    await this._sleep(1400);
-    this._toMap();
   }
 
   _toMap() {

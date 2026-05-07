@@ -47,10 +47,21 @@ class ToriRivalWidget extends HTMLElement {
     this.querySelector(".you-score").textContent = String(youScore);
     this.querySelector(".them-score").textContent = String(rivalScore);
 
-    const total = Math.max(youScore + rivalScore, 1);
-    const youPct = (youScore / total) * 100;
-    this.querySelector(".rival-bar-you").style.width = `${youPct}%`;
-    this.querySelector(".rival-bar-them").style.width = `${100 - youPct}%`;
+    const total = Math.abs(youScore) + Math.abs(rivalScore);
+    if (total === 0) {
+      // Both zero — split evenly
+      this.querySelector(".rival-bar-you").style.width = "50%";
+      this.querySelector(".rival-bar-them").style.width = "50%";
+    } else {
+      const min = Math.min(youScore, rivalScore);
+      const offset = min < 0 ? -min : 0; // shift both up if negatives exist
+      const youAdj = youScore + offset;
+      const rivalAdj = rivalScore + offset;
+      const adjTotal = youAdj + rivalAdj;
+      const youPct = (youAdj / adjTotal) * 100;
+      this.querySelector(".rival-bar-you").style.width = `${youPct}%`;
+      this.querySelector(".rival-bar-them").style.width = `${100 - youPct}%`;
+    }
   }
 }
 

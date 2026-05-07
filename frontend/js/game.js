@@ -89,11 +89,6 @@ class GameController {
     this.banner.stopTimer();
     this.banner.classList.remove("active");
 
-    // Persist the active riddle so the shop page can reveal the answer
-    if (this.currentRiddle) {
-      sessionStorage.setItem("tori.current_riddle", JSON.stringify(this.currentRiddle));
-    }
-
     const helsinki =
       this.airports.find((a) => a.name === "Helsinki") ||
       this._findAirportByKey("helsinki");
@@ -192,14 +187,23 @@ class GameController {
   }
 
   _renderHud() {
+    const co2Consumed = this.state.fuelMax - this.state.fuel;
+    
     this.status.setAttribute("turn", String(this.state.turn));
     this.status.setAttribute("total-turns", String(this.state.totalTurns));
     this.status.setAttribute("score", String(this.state.score));
     this.status.setAttribute("fuel", String(this.state.fuel));
     this.status.setAttribute("fuel-max", String(this.state.fuelMax));
     this.status.setAttribute("location", this.state.location);
+    this.status.setAttribute("co2-consumed", String(co2Consumed));
     this.rival.setAttribute("you-score", String(this.state.score));
     this.rival.setAttribute("rival-score", String(this.state.rivalScore));
+
+    if (this.shopBtn) {
+      const canShop = co2Consumed >= 500;
+      this.shopBtn.disabled = !canShop;
+      this.shopBtn.textContent = canShop ? "Visit Tori!" : "Fly a round to unlock tori";     
+    }
   }
 
   async _startRound() {
@@ -241,6 +245,8 @@ class GameController {
     // submit turn
     try {
       res = await api.submitTurn(this.state.gameId, airport ? airport.ident : null);
+      // hint is used if there is one
+      localStorage.removeItem("tori.hint_answer");
       this.currentRiddle = null;
     } catch (err) {
       console.warn("submitTurn failed", err);
@@ -249,41 +255,59 @@ class GameController {
 
     this.state.score += res.player_points;
     this.state.rivalScore += res.bot_points;
+    this.state.fuel = Math.max(0, this.state.fuel - res.fuel_cost);
+    this.currentRiddle = null;
+    localStorage.removeItem("tori.hint_answer");
 
-    // update location only if correct
     if (res.correct && airport) {
-      this._setCurrentLocation(airport);
-    }
+        this._setCurrentLocation(airport);
+        this.lumiReaction.show("cry");
+        this._renderHud();
+        this._saveProgress();
 
-    // Lumi expression idk, fun
-    let expression;
-    if (res.correct && res.bot_points > 0) {
-      expression = "confused";
-    } else if (res.correct && res.bot_points === 0) {
-      expression = "cry";
-    } else if (!res.correct && res.bot_points > 0) {
-      expression = "smug";
+        setTimeout(() => {
+            this.state.turn++;
+            this._renderHud();
+            if (this.state.turn > this.state.totalTurns) { this._endGame(); return; }
+            this._dimMarkers();
+            this._showStartBtn("Next round");
+        }, ROUND_END_DELAY_MS);
+
     } else {
-      expression = "confused";
-    }
+      // Wrong answer — fly to where player clicked first, then correct airport
+      const correctAirport = this._findAirportByLocation(res.location);
 
-    this.lumiReaction.show(expression);
+      if (airport) this._setCurrentLocation(airport); // wrong airport = new departure
 
-    this._renderHud();
-    this._saveProgress();
-
-    setTimeout(() => {
-      this.state.turn++;
-      this._renderHud();
-
-      if (this.state.turn > this.state.totalTurns) {
-        this._endGame();
-        return;
+      if (correctAirport && typeof window.toriShowCorrectAirport === "function") {
+        window.toriShowCorrectAirport(correctAirport);
       }
 
-      this._dimMarkers();
-      this._showStartBtn("Next round");
-    }, ROUND_END_DELAY_MS);
+      this.lumiReaction.show("smug");
+      this._renderHud();
+      this._saveProgress();
+
+      // Wait for first plane animation, then fly to correct airport
+      setTimeout(() => {
+        if (correctAirport && typeof window.toriFlyTo === "function") {
+          window.toriFlyTo(correctAirport, () => {
+            window.toriClearCorrectMarker?.();
+            this._setCurrentLocation(correctAirport);
+            this.state.turn++;
+            this._renderHud();
+            if (this.state.turn > this.state.totalTurns) { this._endGame(); return; }
+            this._dimMarkers();
+            this._showStartBtn("Next round");
+          });
+        } else {
+          this.state.turn++;
+          this._renderHud();
+          if (this.state.turn > this.state.totalTurns) { this._endGame(); return; }
+          this._dimMarkers();
+          this._showStartBtn("Next round");
+        }
+      }, ROUND_END_DELAY_MS);
+    } 
   }
 
   // async _handleAnswer(airport) {

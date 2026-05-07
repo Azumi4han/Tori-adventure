@@ -178,6 +178,28 @@ window.toriAirports = airports;
 
 const markerObjects = [];
 
+// Show with green color where to go
+function applyHintMarker() {
+    const hintAnswer = localStorage.getItem("tori.hint_answer");
+    if (!hintAnswer) return;
+
+    const key = hintAnswer.toLowerCase();
+    const marker = markerObjects.find(m => {
+        const d = m.userData.data;
+        return d.fullName.toLowerCase().includes(key.split(" ")[0]) ||
+               d.name.toLowerCase() === key.split(" ")[0];
+    });
+
+    if (!marker) return;
+    marker.material.color.setHex(0x00ff88);
+    marker.material.emissive.setHex(0x003322);
+    marker.material.emissiveIntensity = 1.2;
+    marker.scale.set(1.6, 1.6, 1.6);
+    window._toriHintMarker = marker;
+}
+// Erik sry if this is incorrect place, but anyway who cares
+applyHintMarker();
+
 airports.forEach(airport => {
     const yPos = 0.09;
     const pos = new THREE.Vector3(airport.x, yPos, airport.z);
@@ -314,6 +336,26 @@ window.toriFlyTo = function (destination, onArrive) {
         speed: 0.006,
         onArrive: onArrive
     });
+};
+
+window.toriShowCorrectAirport = function(airport) {
+    const marker = markerObjects.find(m => m.userData.data.name === airport.name);
+    if (!marker) return;
+    marker.material.color.setHex(0x00ff88);
+    marker.material.emissive.setHex(0x003322);
+    marker.material.emissiveIntensity = 1.5;
+    marker.scale.set(1.8, 1.8, 1.8);
+    window._toriCorrectMarker = marker;
+};
+
+window.toriClearCorrectMarker = function() {
+    if (!window._toriCorrectMarker) return;
+    const m = window._toriCorrectMarker;
+    m.scale.set(1, 1, 1);
+    m.material.color.setHex(0xff5555);
+    m.material.emissive.setHex(0x441000);
+    m.material.emissiveIntensity = 0.35;
+    window._toriCorrectMarker = null;
 };
 
 window.toriSetMarkersActive = function (active) {

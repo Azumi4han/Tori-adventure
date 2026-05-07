@@ -1,6 +1,7 @@
 class ToriStatusPanel extends HTMLElement {
+  // We need to have observer to update values in real time
   static get observedAttributes() {
-    return ["turn", "total-turns", "score", "fuel", "fuel-max", "location"];
+    return ["turn", "total-turns", "score", "fuel", "fuel-max", "location", "co2-consumed"];
   }
 
   connectedCallback() {
@@ -15,6 +16,10 @@ class ToriStatusPanel extends HTMLElement {
         <div class="status-row">
           <span class="status-label">Score</span>
           <span class="status-value score-value"></span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">CO₂ used</span>
+          <span class="status-value co2-value"></span>
         </div>
         <div class="status-row fuel-row">
           <span class="status-label">Fuel</span>
@@ -36,6 +41,8 @@ class ToriStatusPanel extends HTMLElement {
 
   _sync() {
     if (!this.isConnected) return;
+    const co2 = parseFloat(this.getAttribute("co2-consumed") ?? "0");
+    const co2El = this.querySelector(".co2-value");
     const turn = this.getAttribute("turn") ?? "1";
     const total = this.getAttribute("total-turns") ?? "10";
     const score = this.getAttribute("score") ?? "0";
@@ -50,6 +57,7 @@ class ToriStatusPanel extends HTMLElement {
     const locEl = this.querySelector(".location-value");
     if (!turnEl) return;
 
+    co2El.textContent = `${Math.round(co2)} kg`;
     turnEl.textContent = `${turn} / ${total}`;
     scoreEl.textContent = `${score} pts`;
     fuelEl.textContent = `${Math.round(fuel)} / ${Math.round(fuelMax)} kg`;

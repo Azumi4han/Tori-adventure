@@ -278,19 +278,15 @@ class ToriShopPage extends HTMLElement {
 
     const gameId = parseInt(localStorage.getItem(STORAGE.GAME_ID), 10);
     if (!Number.isFinite(gameId)) {
-      this._showFeedback("Couldn't find your save. Head back to the map.");
-      this._resetBusy();
-      return;
+        this._showFeedback("Couldn't find your save. Head back to the map.");
+        this._resetBusy();
+        return;
     }
 
     try {
-      await api.hint(gameId);
-
-      // Read the riddle that game.js stashed before navigating here
-      const riddleRaw = sessionStorage.getItem("tori.current_riddle");
-      const riddle = riddleRaw ? JSON.parse(riddleRaw) : null;
-      const answer = riddle?.answer ?? "…the merchant forgot.";
-      sessionStorage.removeItem("tori.current_riddle");
+      const result = await api.hint(gameId);
+      const answer = result.answer ?? "…the merchant forgot.";
+      localStorage.setItem("tori.hint_answer", answer);
 
       this._showFeedback(`The merchant leans in: "${answer}"`);
       await this._sleep(2600);

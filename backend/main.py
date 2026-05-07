@@ -142,8 +142,13 @@ def hint():
         return json.dumps({"error": "game not found"}), 404
     if game["co2_consumed"] // 10 < 50:
         return json.dumps({"error": "not enough coins"}), 400
-    save_game(game_id, game["location"], game["co2_consumed"] + 500, game["airplane_budget"], game["total_points"])
-    return json.dumps({"hint": True})
+
+    correct_ident = game.get("current_riddle_answer")
+    correct_name = airport_name(correct_ident) if correct_ident else None
+
+    save_game(game_id, game["location"], game["co2_consumed"] + 500,
+              game["airplane_budget"], game["total_points"], game["bot_points"])
+    return json.dumps({"hint": True, "answer": correct_name})
 
 # Game config
 @app.route("/config", methods=["GET"])

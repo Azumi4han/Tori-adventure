@@ -60,6 +60,26 @@ tori-rival-widget .rival-score {
   font-size: 1.2rem;
   font-weight: 600;
   color: var(--c-ink);
+  display: inline-block;
+  transform-origin: center;
+}
+
+tori-rival-widget .rival-score.flash-up {
+  animation: tori-rival-flash-up 0.7s ease-out;
+}
+
+tori-rival-widget .rival-score.flash-down {
+  animation: tori-rival-flash-down 0.7s ease-out;
+}
+
+@keyframes tori-rival-flash-up {
+  0% { color: #5cc785; transform: scale(1.4); }
+  100% { color: var(--c-ink); transform: scale(1); }
+}
+
+@keyframes tori-rival-flash-down {
+  0% { color: #e07474; transform: scale(1.4); }
+  100% { color: var(--c-ink); transform: scale(1); }
 }
 
 tori-rival-widget .rival-vs {

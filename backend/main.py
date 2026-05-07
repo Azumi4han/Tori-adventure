@@ -89,7 +89,7 @@ def delete_save(game_id):
 
 @app.route("/bot", methods=["GET"])
 def bot():
-    bot_correct = random.random() < 0.40
+    bot_correct = random.random() < 0.60
     return json.dumps({"correct": bot_correct})
 
 @app.route("/result/<int:game_id>", methods=["GET"])

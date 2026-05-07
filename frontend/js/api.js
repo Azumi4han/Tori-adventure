@@ -1,7 +1,7 @@
 const API_BASE = "http://localhost:8000";
 
 async function request(path, { method = "GET", body } = {}) {
-  const opts = { method };
+  const opts = { method, cache: "no-store" };
   if (body !== undefined) {
     opts.headers = { "Content-Type": "application/json" };
     opts.body = JSON.stringify(body);

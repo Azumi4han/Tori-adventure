@@ -111,6 +111,18 @@ def delete_player_route(player_id):
     delete_player(player_id)
     return json.dumps({"deleted": True})
 
+@app.route("/hint", methods=["POST"])
+def hint():
+    data = request.get.json()
+    game_id = data["game_id"]
+    game = get_game_by_id(game_id)
+    if game is None:
+        return json.dumps({"Error": "game not found"}), 404
+    if game["co2:consumed"] // 10 < 50:
+        return json.dumps({"error": "not enough coins"}), 400
+    save_game(game_id, game["location"], game["co2_consumed"] + 500, game["airplane_budget"], game["total_points"])
+    return json.dumps({"hint": True})
 
 if __name__ == "__main__":
     app.run(use_reloader=True, host="127.0.0.1", port=8000)
+

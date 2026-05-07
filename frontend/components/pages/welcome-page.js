@@ -8,11 +8,12 @@ import "../molecules/slot-picker.js";
 import "../organisms/title-block.js";
 import "../organisms/main-menu.js";
 import "../organisms/modal.js";
-import { api, STORAGE } from "../../js/api.js";
+import { api, STORAGE, DIFFICULTY_FLIGHTS } from "../../js/api.js";
 
 const VOLUME_KEY = "tori.volume";
 const MUTED_KEY = "tori.muted";
 const DEFAULT_VOLUME = 0.5;
+const DEFAULT_DIFFICULTY = "normal";
 const STAMP_VOLUME_BOOST = 1.4;
 const MAX_SAVES = 3;
 
@@ -68,10 +69,13 @@ class ToriWelcomePage extends HTMLElement {
     const savedVolume = parseFloat(localStorage.getItem(VOLUME_KEY));
     const volume = Number.isFinite(savedVolume) ? savedVolume : DEFAULT_VOLUME;
     const muted = localStorage.getItem(MUTED_KEY) === "true";
+    const difficulty =
+      localStorage.getItem(STORAGE.DIFFICULTY) || DEFAULT_DIFFICULTY;
     this._bgm.volume = volume;
     this._bgm.muted = muted;
     this._settingsPanel.setAttribute("volume", String(volume));
     this._settingsPanel.setAttribute("muted", String(muted));
+    this._settingsPanel.setAttribute("difficulty", difficulty);
     this._bgm.play().catch(() => {
       const unlock = () => {
         this._bgm.play().catch(() => {});
@@ -121,6 +125,10 @@ class ToriWelcomePage extends HTMLElement {
       if (!e.detail.muted && this._bgm.paused) {
         this._bgm.play().catch(() => {});
       }
+    });
+
+    this._settingsPanel.addEventListener("difficulty-change", (e) => {
+      localStorage.setItem(STORAGE.DIFFICULTY, e.detail.difficulty);
     });
   }
 
@@ -176,7 +184,7 @@ class ToriWelcomePage extends HTMLElement {
         this._pickerModal.close();
         try {
           await api.deleteSave(gameId);
-          const game = await api.newGame(playerId);
+          const game = await api.newGame(playerId, this._currentFlights());
           localStorage.setItem(STORAGE.GAME_ID, String(game.id));
           this._runStartSequence("intro.html");
         } catch (err) {
@@ -187,12 +195,17 @@ class ToriWelcomePage extends HTMLElement {
       return;
     }
     try {
-      const game = await api.newGame(playerId);
+      const game = await api.newGame(playerId, this._currentFlights());
       localStorage.setItem(STORAGE.GAME_ID, String(game.id));
       this._runStartSequence("intro.html");
     } catch (err) {
       this._showError(err.message || "Could not start new game.");
     }
+  }
+
+  _currentFlights() {
+    const d = localStorage.getItem(STORAGE.DIFFICULTY) || DEFAULT_DIFFICULTY;
+    return DIFFICULTY_FLIGHTS[d] || DIFFICULTY_FLIGHTS.normal;
   }
 
   async _handleContinue() {

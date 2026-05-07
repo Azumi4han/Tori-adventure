@@ -37,6 +37,13 @@ tori-shop-page .tori-shop-card {
   border: 1px solid rgba(230, 184, 92, 0.45);
   border-radius: 4px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+tori-shop-page .tori-shop-card.hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 tori-shop-page .tori-shop-title {

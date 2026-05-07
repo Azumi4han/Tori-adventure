@@ -39,6 +39,91 @@ body {
   backdrop-filter: blur(100px);
 }
 
+#tori-shop-btn {
+    position: fixed;
+    top: 15.5rem;
+    left: 1.4rem;
+    z-index: 25;
+    width: 254px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+        "icon label"
+        "icon sub";
+    align-items: center;
+    column-gap: 0.7rem;
+    row-gap: 0.05rem;
+    padding: 0.6rem 1rem;
+    color: #f5e6c8;
+    background: #0c1726;
+    border: 1px solid rgba(230, 184, 92, 0.45);
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    text-align: left;
+}
+#tori-shop-btn:hover {
+    background: #14253a;
+    border-color: #e6b85c;
+    transform: translateY(-1px);
+}
+#tori-shop-btn:active {
+    transform: translateY(0);
+}
+#tori-shop-btn .tori-shop-icon {
+    grid-area: icon;
+    font-size: 1.4rem;
+    color: #e6b85c;
+}
+#tori-shop-btn .tori-shop-label {
+    grid-area: label;
+    font-family: "Cinzel", "Georgia", serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+#tori-shop-btn .tori-shop-sub {
+    grid-area: sub;
+    font-family: "Cormorant Garamond", "Georgia", serif;
+    font-size: 0.82rem;
+    color: rgba(245, 230, 200, 0.7);
+    font-style: italic;
+}
+
+#tori-start-btn {
+    position: fixed;
+    left: 50%;
+    bottom: 7.5rem;
+    transform: translateX(-50%);
+    z-index: 26;
+    padding: 0.75rem 2.4rem;
+    font-family: "Cinzel", "Georgia", serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #ffe8b8;
+    background: #14253a;
+    border: 1px solid rgba(230, 184, 92, 0.6);
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    display: none;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+#tori-start-btn.visible {
+    display: block;
+}
+#tori-start-btn:hover {
+    background: #1d3450;
+    border-color: #e6b85c;
+    transform: translateX(-50%) translateY(-2px);
+}
+#tori-start-btn:active {
+    transform: translateX(-50%) translateY(0);
+}
+
 @media (max-width: 600px) {
   #info {
     font-size: 10px;

@@ -1,7 +1,76 @@
 import "../molecules/character-sprite.js";
+import "../molecules/dialog-box.js";
 import "../organisms/vn-scene.js";
 
 const HINT_TURN_COST = 1;
+const FIRST_VISIT_KEY = "tori.merchant_met";
+const LUMI_CHANCE = 0.5;
+
+const BASE_INTRO_PAGES = [
+  {
+    cast: [
+      { character: "tori", expression: "happy", position: "left" },
+      { character: "merchant", expression: "default", position: "right" },
+    ],
+    speaker: "tori",
+    lines: [
+      "Hey, old friend! Brought a new pilot to your stand.",
+    ],
+  },
+  {
+    cast: [
+      { character: "tori", expression: "happy", position: "left" },
+      { character: "merchant", expression: "default", position: "right" },
+    ],
+    speaker: "merchant",
+    lines: [
+      "Tori, my dear. Always a pleasure.",
+      "So… need a whisper for the riddle, is it?",
+    ],
+  },
+];
+
+const LUMI_INTERRUPT = {
+  cast: [
+    { character: "tori", expression: "default", position: "left" },
+    { character: "lumi", expression: "smug", position: "right" },
+  ],
+  speaker: "lumi",
+  lines: [
+    "Hmph! Buying hints already?",
+    "Pathetic, pilot. Truly.",
+  ],
+};
+
+const CLOSING_PAGE = {
+  character: "tori",
+  expression: "happy",
+  lines: [
+    "Don't mind her. Trust the merchant — he's the best in the trade.",
+  ],
+};
+
+function buildIntroPages() {
+  const pages = [...BASE_INTRO_PAGES];
+  if (Math.random() < LUMI_CHANCE) pages.push(LUMI_INTERRUPT);
+  pages.push(CLOSING_PAGE);
+  return pages;
+}
+
+function normalizePage(page) {
+  if (page.cast) return page;
+  return {
+    cast: [
+      {
+        character: page.character,
+        expression: page.expression,
+        position: "right",
+      },
+    ],
+    speaker: page.character,
+    lines: page.lines,
+  };
+}
 
 class ToriShopPage extends HTMLElement {
   connectedCallback() {
@@ -9,10 +78,12 @@ class ToriShopPage extends HTMLElement {
     this._rendered = true;
     this.innerHTML = `
       <tori-vn-scene background="tori.jpg">
-        <tori-character-sprite character="merchant" expression="default" position="right"></tori-character-sprite>
+        <tori-character-sprite class="slot-left inactive" position="left"></tori-character-sprite>
+        <tori-character-sprite class="slot-right inactive" position="right"></tori-character-sprite>
         <div class="tori-scene-dim visible"></div>
+        <tori-dialog-box></tori-dialog-box>
       </tori-vn-scene>
-      <section class="tori-shop-card">
+      <section class="tori-shop-card hidden">
         <h2 class="tori-shop-title">Helsinki Tori &mdash; Merchant's Stand</h2>
         <p class="tori-shop-pitch">
           Welcome, pilot. Stuck on a riddle, are we?
@@ -37,6 +108,10 @@ class ToriShopPage extends HTMLElement {
       <audio class="tori-shop-bgm" src="assets/sounds/merchant.mp3" loop preload="auto"></audio>
     `;
 
+    this._scene = this.querySelector("tori-vn-scene");
+    this._spriteLeft = this.querySelector(".slot-left");
+    this._spriteRight = this.querySelector(".slot-right");
+    this._dialog = this.querySelector("tori-dialog-box");
     this._card = this.querySelector(".tori-shop-card");
     this._feedback = this.querySelector(".tori-shop-feedback");
     this._buyBtn = this.querySelector("[data-action='buy']");
@@ -45,16 +120,136 @@ class ToriShopPage extends HTMLElement {
     this._bgm.volume = 0.45;
 
     this._tryPlayBgm();
-
     this._buyBtn.addEventListener("click", () => this._purchase());
     this._backBtn.addEventListener("click", () => this._toMap());
+
+    const firstVisit = !localStorage.getItem(FIRST_VISIT_KEY);
+    if (firstVisit) {
+      this._scene.addEventListener("click", () => this._next());
+      this._onKey = (e) => {
+        if (!this._inIntro) return;
+        if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") {
+          e.preventDefault();
+          this._next();
+        }
+      };
+      document.addEventListener("keydown", this._onKey);
+      this._runIntro();
+    } else {
+      this._showShopOnly();
+    }
   }
 
   disconnectedCallback() {
+    if (this._onKey) document.removeEventListener("keydown", this._onKey);
     if (this._unlock) {
       document.removeEventListener("click", this._unlock);
       document.removeEventListener("keydown", this._unlock);
     }
+  }
+
+  _showShopOnly() {
+    this._spriteRight.setSprite("merchant", "default");
+    this._spriteRight.classList.remove("inactive", "duo", "muted");
+    this._card.classList.remove("hidden");
+  }
+
+  async _runIntro() {
+    this._inIntro = true;
+    this._pages = buildIntroPages();
+    this._pageIdx = 0;
+    this._lineIdx = 0;
+    this._transitioning = true;
+
+    this._applyPage(this._pages[0]);
+    await this._sleep(450);
+    this._dialog.classList.add("visible");
+    await this._sleep(200);
+    await this._dialog.typeLine(
+      this._pages[0].lines[0],
+      this._arrowFor(0, 0),
+    );
+    this._transitioning = false;
+  }
+
+  _applyPage(rawPage) {
+    const page = normalizePage(rawPage);
+    const isDuo = page.cast.length > 1;
+    const left = page.cast.find((c) => c.position === "left");
+    const right = page.cast.find((c) => c.position === "right");
+    this._applySlot(this._spriteLeft, left, page.speaker, isDuo);
+    this._applySlot(this._spriteRight, right, page.speaker, isDuo);
+  }
+
+  _applySlot(sprite, cast, speaker, isDuo) {
+    if (!cast) {
+      sprite.classList.add("inactive");
+      return;
+    }
+    sprite.classList.remove("inactive");
+    sprite.classList.toggle("duo", isDuo);
+    sprite.classList.toggle("muted", isDuo && cast.character !== speaker);
+    sprite.setSprite(cast.character, cast.expression);
+  }
+
+  _arrowFor(pageIdx, lineIdx) {
+    return lineIdx === this._pages[pageIdx].lines.length - 1 ? "page" : "next";
+  }
+
+  async _next() {
+    if (!this._inIntro) return;
+    if (this._dialog.isTyping()) {
+      this._dialog.finishTyping();
+      return;
+    }
+    if (this._transitioning) return;
+    this._transitioning = true;
+
+    const page = this._pages[this._pageIdx];
+    const atEnd = this._lineIdx >= page.lines.length - 1;
+
+    if (!atEnd) {
+      this._lineIdx++;
+      await this._dialog.typeLine(
+        page.lines[this._lineIdx],
+        this._arrowFor(this._pageIdx, this._lineIdx),
+      );
+      this._transitioning = false;
+      return;
+    }
+
+    this._dialog.classList.remove("visible");
+    await this._sleep(450);
+
+    this._pageIdx++;
+    if (this._pageIdx >= this._pages.length) {
+      this._endIntro();
+      return;
+    }
+
+    this._lineIdx = 0;
+    this._applyPage(this._pages[this._pageIdx]);
+    await this._sleep(420);
+
+    this._dialog.clear();
+    this._dialog.classList.add("visible");
+    await this._sleep(200);
+    await this._dialog.typeLine(
+      this._pages[this._pageIdx].lines[0],
+      this._arrowFor(this._pageIdx, 0),
+    );
+    this._transitioning = false;
+  }
+
+  _endIntro() {
+    this._inIntro = false;
+    localStorage.setItem(FIRST_VISIT_KEY, "true");
+    this._spriteLeft.classList.add("inactive");
+    this._spriteRight.classList.remove("duo", "muted");
+    this._spriteRight.setSprite("merchant", "default");
+    setTimeout(() => {
+      this._card.classList.remove("hidden");
+    }, 350);
   }
 
   _tryPlayBgm() {

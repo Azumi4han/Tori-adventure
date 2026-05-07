@@ -57,7 +57,9 @@ def get_saves(player_id):
 def new_game(player_id):
     if get_save_count(player_id) >= MAX_SAVES:
         return json.dumps({"error": "slot_limit_reached", "max": MAX_SAVES}), 409
-    create_new_game(player_id)
+    data = request.get_json(silent=True) or {}
+    flights = int(data.get("flights", 5))
+    create_new_game(player_id, flights=flights)
     return json.dumps(get_latest_game(player_id))
 
 

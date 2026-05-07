@@ -1,0 +1,39 @@
+tori-lumi-reaction {
+  position: fixed;
+  top: 50%;
+  right: 2rem;
+  z-index: 28;
+  pointer-events: none;
+  transform: translateY(-50%);
+  opacity: 0;
+}
+
+tori-lumi-reaction.flashing {
+  animation: tori-lumi-flash-host 1.4s ease-out forwards;
+}
+
+tori-lumi-reaction .lumi-flash {
+  display: block;
+  height: min(58vh, 480px);
+  width: auto;
+  transform: translateX(80%);
+  filter: drop-shadow(0 12px 36px rgba(0, 0, 0, 0.75));
+}
+
+tori-lumi-reaction.flashing .lumi-flash {
+  animation: tori-lumi-flash-slide 1.4s ease-out forwards;
+}
+
+@keyframes tori-lumi-flash-host {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes tori-lumi-flash-slide {
+  0% { transform: translateX(80%); }
+  20% { transform: translateX(0); }
+  72% { transform: translateX(0); }
+  100% { transform: translateX(15%); }
+}

@@ -1,6 +1,6 @@
 class ToriSettingsPanel extends HTMLElement {
   static get observedAttributes() {
-    return ["volume", "muted"];
+    return ["volume", "muted", "difficulty"];
   }
 
   connectedCallback() {
@@ -16,11 +16,20 @@ class ToriSettingsPanel extends HTMLElement {
                 <span>Mute music</span>
                 <input type="checkbox" class="mute">
             </label>
-            <p class="note">Language and text speed will be added later.</p>
+            <label>
+                <span>Difficulty</span>
+                <select class="difficulty">
+                    <option value="easy">Easy &middot; 5 riddles</option>
+                    <option value="normal">Normal &middot; 10 riddles</option>
+                    <option value="hard">Hard &middot; 20 riddles</option>
+                </select>
+            </label>
+            <p class="note">Difficulty applies to your next New Game.</p>
         `;
     this._vol = this.querySelector(".vol");
     this._val = this.querySelector(".value");
     this._mute = this.querySelector(".mute");
+    this._difficulty = this.querySelector(".difficulty");
     this._sync();
 
     this._vol.addEventListener("input", () => {
@@ -42,6 +51,15 @@ class ToriSettingsPanel extends HTMLElement {
         }),
       );
     });
+
+    this._difficulty.addEventListener("change", () => {
+      this.dispatchEvent(
+        new CustomEvent("difficulty-change", {
+          bubbles: true,
+          detail: { difficulty: this._difficulty.value },
+        }),
+      );
+    });
   }
 
   attributeChangedCallback() {
@@ -52,10 +70,12 @@ class ToriSettingsPanel extends HTMLElement {
     if (!this._vol) return;
     const volume = parseFloat(this.getAttribute("volume") ?? "0.5");
     const muted = this.getAttribute("muted") === "true";
+    const difficulty = this.getAttribute("difficulty") ?? "normal";
     const percent = Math.round(volume * 100);
     this._vol.value = percent;
     this._val.textContent = `${percent}%`;
     this._mute.checked = muted;
+    this._difficulty.value = difficulty;
   }
 }
 

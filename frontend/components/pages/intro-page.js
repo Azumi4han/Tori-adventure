@@ -31,8 +31,8 @@ const PAGES = [
     character: "tori",
     expression: "happy",
     lines: [
-      "Stuck on a riddle? Fly to me at the Helsinki Tori — I sell hints.",
-      "But it costs you a turn — you'll skip the next round to come pick one up.",
+      "Stuck on a riddle? Fly to the Helsinki Tori — there's a merchant there who'll sell you the answer.",
+      "It costs a turn, though — you'll skip the next round to come pick it up.",
     ],
   },
   {

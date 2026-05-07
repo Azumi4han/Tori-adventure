@@ -29,8 +29,12 @@ export const api = {
   login: (username, password) =>
     request("/login", { method: "POST", body: { username, password } }),
   getSaves: (playerId) => request(`/saves/${playerId}`),
-  newGame: (playerId) =>
-    request(`/new-game/${playerId}`, { method: "POST" }),
+  newGame: (playerId, flights) =>
+    request(`/new-game/${playerId}`, {
+      method: "POST",
+      body: flights ? { flights } : undefined,
+    }),
+  bot: () => request("/bot"),
   saveGame: (data) => request("/save", { method: "POST", body: data }),
   deleteSave: (gameId) =>
     request(`/delete/${gameId}`, { method: "DELETE" }),
@@ -43,4 +47,7 @@ export const STORAGE = {
   PLAYER_ID: "tori.player_id",
   USERNAME: "tori.username",
   GAME_ID: "tori.game_id",
+  DIFFICULTY: "tori.difficulty",
 };
+
+export const DIFFICULTY_FLIGHTS = { easy: 5, normal: 10, hard: 20 };

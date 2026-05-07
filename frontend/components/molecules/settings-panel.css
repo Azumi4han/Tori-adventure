@@ -26,6 +26,23 @@ tori-settings-panel input[type="checkbox"] {
   cursor: pointer;
 }
 
+tori-settings-panel select {
+  flex: 1;
+  padding: 0.4rem 0.7rem;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  color: var(--c-ink);
+  background: rgba(245, 236, 208, 0.06);
+  border: 1px solid var(--c-accent-soft);
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+}
+
+tori-settings-panel select:focus {
+  border-color: var(--c-accent);
+}
+
 tori-settings-panel .value {
   min-width: 3.2em;
   text-align: right;

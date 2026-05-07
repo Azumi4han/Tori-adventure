@@ -34,6 +34,7 @@ function showFakeLoading() {
         "Melkein valmis",
         "Todella hidas tietokone...",
         "Erik valitsee oikean värin",
+        "Mikko tekee taikoja backendissä",
         "Igor piirtää uusia hahmoja",
         "Yritetään saada arvosana 5)",
         "Nyt voi pelata"
@@ -58,10 +59,12 @@ function showFakeLoading() {
                 }, 1000);
             }, 1200);
         }
-    }, 1500);
+    }, 1000);
 }
 
 window.addEventListener('load', () => {
+    if (sessionStorage.getItem('tori.loading_shown') === 'true') return;
+    sessionStorage.setItem('tori.loading_shown', 'true');
     showFakeLoading();
 });
 
@@ -232,6 +235,8 @@ const airports = [
     { name: "Riga",        x: 0.55,  z: 1.35,  fullName: "Riga International Airport", country: "Latvia" } // only Igor can delete this city if he want, beacose its not in scandinavia xD
 ];
 
+window.toriAirports = airports;
+
 const markerObjects = [];
 
 airports.forEach(airport => {
@@ -290,58 +295,105 @@ const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
 // part of code what Igor will change alot
+// Nah bro, I'm too lazy for this rocket sience
 window.addEventListener('click', (event) => {
+    if (window.toriRoundActive === false) return;
+
     mouse.x = (event.clientX / renderer.domElement.clientWidth) * 2 - 1;
     mouse.y = -(event.clientY / renderer.domElement.clientHeight) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
 
     const intersects = raycaster.intersectObjects(markerObjects);
+    if (intersects.length === 0) return;
 
-    if (intersects.length > 0) {
-        const hit = intersects[0].object;
-        const airport = hit.userData.data;
+    const hit = intersects[0].object;
+    const airport = hit.userData.data;
 
-        if (!selectedDeparture) {
-            selectedDeparture = airport;
-            selectedMarker = hit;
-            highlightMarker(hit, true);
-            console.log(`%c[FLY!!!!] ${airport.fullName}`, 'color:#ffdd44');
-        } else {
-            if (selectedDeparture.name === airport.name) {
-                highlightMarker(selectedMarker, false);
-                selectedDeparture = null;
-                selectedMarker = null;
-                return;
-            }
+    const departure = window.toriCurrentLocation;
+    if (!departure || departure.name === airport.name) return;
 
-            const start = { x: selectedDeparture.x, z: selectedDeparture.z, name: selectedDeparture.name };
-            const end   = { x: airport.x, z: airport.z, name: airport.name };
+    const start = { x: departure.x, z: departure.z, name: departure.name };
+    const end   = { x: airport.x, z: airport.z, name: airport.name };
 
-            const newArc = createFlightArc(start, end, 0xff3366, 0.82, 0.018);
-            mapGroup.add(newArc);
+    const newArc = createFlightArc(start, end, 0xff3366, 0.82, 0.018);
+    mapGroup.add(newArc);
+    if (!window.dynamicArcs) window.dynamicArcs = [];
+    window.dynamicArcs.push(newArc);
 
-            if (!window.dynamicArcs) window.dynamicArcs = [];
-            window.dynamicArcs.push(newArc);
-
-            const plane = createPlaneIcon(0.85);
-            mapGroup.add(plane);
-
-            if (!window.flyingPlanes) window.flyingPlanes = [];
-            window.flyingPlanes.push({
+    const plane = createPlaneIcon(0.85);
+    mapGroup.add(plane);
+    if (!window.flyingPlanes) window.flyingPlanes = [];
+    window.flyingPlanes.push({
         plane: plane,
+        arc: newArc,
         curve: newArc.userData.curve,
         progress: 0,
         speed: 0.003 + Math.random() * 0.007
+    });
+
+    console.log(`%c[Capitan Morgan landed the aircraft!!!] ${departure.name} → ${airport.name}`, 'color:#ff6666');
+
+    window.dispatchEvent(new CustomEvent("airport-pick", { detail: airport }));
 });
 
-console.log(`%c[Capitan Morgan landed the aircraft!!!] ${selectedDeparture.name} → ${airport.name}`, 'color:#ff6666');
-
-highlightMarker(selectedMarker, false);
-selectedDeparture = null;
-selectedMarker = null;
-        }
+window.toriSetCurrentLocation = function (airport) {
+    if (!airport) return;
+    if (window._toriCurrentMarker && typeof highlightMarker === 'function') {
+        highlightMarker(window._toriCurrentMarker, false);
     }
-});
+    const marker = markerObjects.find((m) => m.userData.data.name === airport.name);
+    if (marker && typeof highlightMarker === 'function' && window._toriMarkersActive !== false) {
+        highlightMarker(marker, true);
+        window._toriCurrentMarker = marker;
+    } else {
+        window._toriCurrentMarker = marker || null;
+    }
+    window.toriCurrentLocation = airport;
+};
+
+window.toriFlyTo = function (destination, onArrive) {
+    const departure = window.toriCurrentLocation;
+    if (!departure || !destination || departure.name === destination.name) {
+        if (onArrive) onArrive();
+        return;
+    }
+    const start = { x: departure.x, z: departure.z, name: departure.name };
+    const end = { x: destination.x, z: destination.z, name: destination.name };
+    const newArc = createFlightArc(start, end, 0xff3366, 0.82, 0.018);
+    mapGroup.add(newArc);
+    if (!window.dynamicArcs) window.dynamicArcs = [];
+    window.dynamicArcs.push(newArc);
+    const plane = createPlaneIcon(0.85);
+    mapGroup.add(plane);
+    if (!window.flyingPlanes) window.flyingPlanes = [];
+    window.flyingPlanes.push({
+        plane: plane,
+        arc: newArc,
+        curve: newArc.userData.curve,
+        progress: 0,
+        speed: 0.006,
+        onArrive: onArrive
+    });
+};
+
+window.toriSetMarkersActive = function (active) {
+    window._toriMarkersActive = active;
+    markerObjects.forEach((marker) => {
+        if (!marker.material) return;
+        marker.scale.set(1, 1, 1);
+        if (active) {
+            marker.material.color.setHex(0xff5555);
+            marker.material.emissive.setHex(0x441000);
+        } else {
+            marker.material.color.setHex(0x555566);
+            marker.material.emissive.setHex(0x111111);
+            marker.material.emissiveIntensity = 0.1;
+        }
+    });
+    if (active && window._toriCurrentMarker && typeof highlightMarker === 'function') {
+        highlightMarker(window._toriCurrentMarker, true);
+    }
+};
 //I know, plane looks weird
 function createPlaneIcon(scale = 1) {
     const group = new THREE.Group();
@@ -403,11 +455,13 @@ function animate() {
     particles.rotation.y = Math.sin(time * 0.2) * 0.08;
     particles.rotation.x = Math.cos(time * 0.25) * 0.04;
 
-    markerObjects.forEach((marker, idx) => {
-        if (marker.material) {
-            marker.material.emissiveIntensity = 0.45 + Math.sin(time * 4.5 + idx) * 0.25;
-        }
-    });
+    if (window._toriMarkersActive !== false) {
+        markerObjects.forEach((marker, idx) => {
+            if (marker.material) {
+                marker.material.emissiveIntensity = 0.45 + Math.sin(time * 4.5 + idx) * 0.25;
+            }
+        });
+    }
 if (window.flyingPlanes && window.flyingPlanes.length > 0) {
     for (let i = window.flyingPlanes.length - 1; i >= 0; i--) {
         const fp = window.flyingPlanes[i];
@@ -415,7 +469,16 @@ if (window.flyingPlanes && window.flyingPlanes.length > 0) {
 
         if (fp.progress >= 1.0) {
             mapGroup.remove(fp.plane);
+            if (fp.arc) {
+                mapGroup.remove(fp.arc);
+                if (window.dynamicArcs) {
+                    const arcIdx = window.dynamicArcs.indexOf(fp.arc);
+                    if (arcIdx >= 0) window.dynamicArcs.splice(arcIdx, 1);
+                }
+            }
+            const callback = fp.onArrive;
             window.flyingPlanes.splice(i, 1);
+            if (callback) callback();
         } else {
             const pos = fp.curve.getPoint(fp.progress);
             fp.plane.position.copy(pos);

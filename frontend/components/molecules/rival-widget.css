@@ -79,8 +79,12 @@ tori-rival-widget .rival-bar {
 }
 
 tori-rival-widget .rival-bar-you {
-  background: var(--c-accent);
+  background: #5cc785;
   transition: width 0.5s ease;
+}
+
+tori-rival-widget .you-side .rival-name {
+  color: #5cc785;
 }
 
 tori-rival-widget .rival-bar-them {

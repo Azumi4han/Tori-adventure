@@ -80,16 +80,20 @@ def riddle():
         return json.dumps({"error": "game_id required"}), 400
 
     game = get_game_by_id(game_id)
+    # print(f"GAME: {game}")
+    if game.get("current_riddle_answer") and game.get("current_riddle_question"):
+        return json.dumps({"question": game["current_riddle_question"]}, ensure_ascii=False)
+
     current_location = game["location"] if game else None
+    current_ident = airport_ident(current_location) if current_location else None
+    print(f"current_location={current_location}, current_ident={current_ident}")
 
-    # search for any airport that is not the player;s current location
     question, correct_answer = return_question()
-    while correct_answer == current_location:
-        question, correct_answer = return_question()
-
     correct_ident = airport_ident(correct_answer)
-    if not correct_ident:
-        return json.dumps({"error": "invalid riddle answer"}), 500
+
+    while correct_ident == current_ident or correct_ident is None:
+        question, correct_answer = return_question()
+        correct_ident = airport_ident(correct_answer)
 
     set_current_riddle(game_id, question, correct_ident)
     return json.dumps({"question": question}, ensure_ascii=False)
@@ -171,20 +175,18 @@ def submit_turn():
     data = request.get_json() or {}
     game_id = data.get("game_id")
     answer_name = data.get("answer_name")
-    answer_ident = airport_ident(answer_name) if answer_name else None
-    
 
     if not game_id:
         return json.dumps({"error": "game_id required"}), 400
 
     game = get_game_by_id(game_id)
-    if game is None:
-        return json.dumps({"error": "game not found"}), 404
-
+    print(f"game_id={game_id}, current_riddle_answer={game.get('current_riddle_answer')}")
+    
     correct_ident = game.get("current_riddle_answer")
     if not correct_ident:
         return json.dumps({"error": "no active riddle"}), 400
 
+    answer_ident = airport_ident(answer_name) if answer_name else None
     correct = answer_ident is not None and answer_ident == correct_ident
 
     fuel_cost = GAME_CONFIG["fuel_per_round"]
@@ -202,9 +204,8 @@ def submit_turn():
 
         if chosen_coords and correct_coords:
             distance_km = geodesic(chosen_coords, correct_coords).km
-
             points_delta = -round(distance_km / GAME_CONFIG["points_correct"] * 10)
-            fuel_cost += round(distance_km * GAME_CONFIG['fuel_per_distance'])
+            fuel_cost += round(distance_km * GAME_CONFIG["fuel_per_distance"])
 
     bot_correct = random.random() < GAME_CONFIG["lumi_accuracy"]
     bot_points = GAME_CONFIG["points_correct"] if bot_correct else 0
@@ -220,9 +221,11 @@ def submit_turn():
         new_location,
         game["co2_consumed"] + fuel_cost,
         game["airplane_budget"],
+        (game.get("bot_points") or 0) + bot_points,
         game["total_points"] + points_delta,
-        game["bot_points"] + bot_points,
     )
+
+    set_current_riddle(game_id, None, None)
 
     return json.dumps({
         "correct": correct,

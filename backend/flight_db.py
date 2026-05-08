@@ -152,7 +152,8 @@ def _row_to_dict(row):
         "bot_points": getattr(row, "bot_points", 0),
         "location": row.location,
         "last_played": row.last_played.isoformat() if row.last_played else None,
-        "current_riddle_question": getattr(row, "current_riddle_question", None),  # add this
+        "current_riddle_question": getattr(row, "current_riddle_question", None),
+        "current_riddle_answer": getattr(row, "current_riddle_answer", None),
     }
 
 
@@ -194,7 +195,6 @@ def set_current_riddle(game_id, question, answer_ident):
         """,
         (question, answer_ident, game_id),
     )
-    conn.commit()
     cur.close()
     conn.close()
 
@@ -273,7 +273,7 @@ def get_loaded_games(player_id):
     cur = conn.cursor(named_tuple=True)
     cur.execute(
         "SELECT id, co2_consumed, co2_budget, airplane_budget, total_points, "
-        "bot_points, location, last_played, current_riddle_question "  # add field
+        "bot_points, location, last_played, current_riddle_question, current_riddle_answer "
         "FROM game WHERE player_id = %s ORDER BY id DESC LIMIT 3",
         (player_id,),
     )
@@ -290,21 +290,34 @@ def delete_game(game_id):
     conn.commit()
     cur.close()
 
+
 def get_game_by_id(game_id):
     conn = get_connection()
     cur = conn.cursor()
     cur.execute(
-        "SELECT id, co2_consumed, co2_budget, airplane_budget, total_points, location "
-        "FROM game WHERE id = %s",
+        """
+        SELECT id, co2_consumed, co2_budget, airplane_budget, total_points,
+               bot_points, location, current_riddle_answer, current_riddle_question
+        FROM game WHERE id = %s
+        """,
         (game_id,),
     )
     row = cur.fetchone()
     cur.close()
     conn.close()
     if row:
-        return {"id": row[0], "co2_consumed": row[1], "co2_budget": row[2], "airplane_budget": row[3], "total_points": row[4], "location": row[5]}
+        return {
+            "id": row[0],
+            "co2_consumed": row[1],
+            "co2_budget": row[2],
+            "airplane_budget": row[3],
+            "total_points": row[4],
+            "bot_points": row[5],
+            "location": row[6],
+            "current_riddle_answer": row[7],
+            "current_riddle_question": row[8],
+        }
     return None
-
 
 def delete_player(player_id):
     """Delete a player and every save attached to them."""

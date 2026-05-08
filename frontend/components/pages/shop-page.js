@@ -5,7 +5,8 @@ import { api, STORAGE } from "../../js/api.js";
 
 const HINT_TURN_COST = 1;
 const FIRST_VISIT_KEY = "tori.merchant_met";
-const LUMI_CHANCE = 0.5;
+// idk, she is funny 
+const LUMI_CHANCE = 0.90;
 
 const BASE_INTRO_PAGES = [
   {

@@ -2,6 +2,9 @@ import { api, STORAGE, DIFFICULTY_FLIGHTS } from "./api.js";
 
 const ROUND_END_DELAY_MS = 1500;
 
+// To let script.js know that tori round is inactive
+window.toriRoundActive = false;
+
 function getTotalFlights() {
   const d = localStorage.getItem(STORAGE.DIFFICULTY) || "normal";
   return DIFFICULTY_FLIGHTS[d] || DIFFICULTY_FLIGHTS.normal;
@@ -163,10 +166,7 @@ class GameController {
     this.state.turn         = Math.max(1, getTotalFlights() - save.airplane_budget + 1);
     this.state.location     = save.location || "Helsinki Vantaa";
 
-    if (save.current_riddle_question) {
-      this.currentRiddle = { question: save.current_riddle_question };
-    }
-
+  
     const airport = this._findAirportByLocation(this.state.location) ?? this._findAirportByKey("helsinki");
     if (airport) this._setCurrentLocation(airport);
   }
@@ -207,19 +207,19 @@ class GameController {
   }
 
   async _startRound() {
-      if (this.state.turn > this.state.totalTurns) {
-          this._endGame();
-          return;
-      }
+    if (this.state.turn > this.state.totalTurns) {
+      this._endGame();
+      return;
+    }
 
-      // Reuse saved riddle on reload, otherwise fetch a new one
-      if (!this.currentRiddle) this.currentRiddle = await api.riddle(this.state.gameId);
+    // Reuse saved riddle on reload, otherwise fetch a new one
+    if (!this.currentRiddle) this.currentRiddle = await api.riddle(this.state.gameId);
 
-      this.banner.setAttribute("text", this.currentRiddle.question);
-      this.banner.classList.add("active");
-      this.banner.startTimer(this.game_settings.riddle_seconds);
-      this.unlocked = true;
-      window.toriRoundActive = true;
+    this.banner.setAttribute("text", this.currentRiddle.question);
+    this.banner.classList.add("active");
+    this.banner.startTimer(this.game_settings.riddle_seconds);
+    this.unlocked = true;
+    window.toriRoundActive = true;
   }
 
   _findAirportByKey(key) {
@@ -232,6 +232,7 @@ class GameController {
     if (!this.unlocked) return;
 
     this.unlocked = false;
+    this.currentRiddle = null; 
     window.toriRoundActive = false;
 
     this.banner.stopTimer();
@@ -244,7 +245,8 @@ class GameController {
     let res;
     // submit turn
     try {
-      res = await api.submitTurn(this.state.gameId, airport ? airport.fullName : null);
+      // Send current location if player doesn't respond
+      res = await api.submitTurn(this.state.gameId, airport ? airport.fullName : this._findAirportByLocation(this.state.location)?.fullName ?? null);
       // hint is used if there is one
       localStorage.removeItem("tori.hint_answer");
       this.currentRiddle = null;
@@ -260,18 +262,18 @@ class GameController {
     localStorage.removeItem("tori.hint_answer");
 
     if (res.correct && airport) {
-        this._setCurrentLocation(airport);
-        this.lumiReaction.show("cry");
-        this._renderHud();
-        this._saveProgress();
+      this._setCurrentLocation(airport);
+      this.lumiReaction.show("cry");
+      this._renderHud();
+      this._saveProgress();
 
-        setTimeout(() => {
-            this.state.turn++;
-            this._renderHud();
-            if (this.state.turn > this.state.totalTurns) { this._endGame(); return; }
-            this._dimMarkers();
-            this._showStartBtn("Next round");
-        }, ROUND_END_DELAY_MS);
+      setTimeout(() => {
+        this.state.turn++;
+        this._renderHud();
+        if (this.state.turn > this.state.totalTurns) { this._endGame(); return; }
+        this._dimMarkers();
+        this._showStartBtn("Next round");
+      }, ROUND_END_DELAY_MS);
 
     } else {
       // Wrong answer — fly to where player clicked first, then correct airport
@@ -404,7 +406,7 @@ class GameController {
 
   _endGame() {
     this.banner.stopTimer();
-    this.banner.setAttribute("text", "Final scores tallied. Heading home…");
+    this.banner.setAttribute("text", "Final scores tallied. Heading home!!");
     setTimeout(() => {
       const won = this.state.score >= this.state.rivalScore;
       window.location.href = won ? "win.html" : "game-over.html";

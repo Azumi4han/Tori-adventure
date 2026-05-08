@@ -5,6 +5,10 @@ tori-shop-page {
   animation: tori-shop-fade-in 0.9s ease-out;
 }
 
+tori-shop-page .hidden {
+  display: none;
+}
+
 body::before,
 body::after {
   display: none;

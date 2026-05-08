@@ -1,12 +1,6 @@
 import * as THREE from 'three';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-window.addEventListener('load', () => {
-    if (sessionStorage.getItem('tori.loading_shown') === 'true') return;
-    sessionStorage.setItem('tori.loading_shown', 'true');
-    showFakeLoading();
-});
-
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x071a3b);
 
@@ -204,11 +198,11 @@ airports.forEach(airport => {
     const yPos = 0.09;
     const pos = new THREE.Vector3(airport.x, yPos, airport.z);
 
-    const sphereGeo = new THREE.SphereGeometry(0.07, 14, 14);
+    const sphereGeo = new THREE.SphereGeometry(0.10, 14, 14); // Increased so we can see them clearly 
     const sphereMat = new THREE.MeshStandardMaterial({
         color: 0xff5555,
         emissive: 0x441000,
-        emissiveIntensity: 0.35,
+        emissiveIntensity: 0.8,
         metalness: 0.22,
         roughness: 0.35
     });
@@ -224,7 +218,7 @@ airports.forEach(airport => {
     div.textContent = `${airport.name} `;
     div.style.cssText = 'color:#fff;font-size:12px;font-weight:bold;text-shadow:1px 1px 0 #000;background:rgba(0,0,0,0.7);padding:2px 8px;border-radius:24px;border-left:4px solid #32e4a8;border-right:4px solid #acd80c;white-space:nowrap;backdrop-filter:blur(4px);';
     const label = new CSS2DObject(div);
-    label.position.set(airport.x, yPos + 0.19, airport.z);
+    label.position.set(airport.x, yPos + 0.35, airport.z);  // moved little bit up, so orbs are visible.
     mapGroup.add(label);
     marker.userData.label = label;
 });
@@ -259,6 +253,7 @@ const mouse = new THREE.Vector2();
 // Nah bro, I'm too lazy for this rocket sience
 // lol, nevermind
 window.addEventListener('click', (event) => {
+    console.log(window.toriRoundActive);
     if (window.toriRoundActive === false) return;
 
     mouse.x = (event.clientX / renderer.domElement.clientWidth) * 2 - 1;

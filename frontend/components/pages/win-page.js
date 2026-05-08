@@ -1,6 +1,7 @@
 import "../molecules/dialog-box.js";
 import "../molecules/character-sprite.js";
 import "../organisms/vn-scene.js";
+import { api, STORAGE } from "../../js/api.js";
 
 const PAGES = [
   {
@@ -28,9 +29,12 @@ const PAGES = [
     lines: ["Anytime, Lumi. Anytime."],
   },
   {
-    character: "tori",
-    expression: "happy",
-    lines: ["Thanks for flying with us. The market is yours, captain!"],
+    cast: [
+      { character: "tori", expression: "happy", position: "left" },
+      { character: "lumi", expression: "cry", position: "right" },
+    ],
+    speaker: "tori",
+    lines: ["Thanks for flying with us. The market is yours, captain!!"],
   },
 ];
 
@@ -207,10 +211,24 @@ class ToriWinPage extends HTMLElement {
     this._transitioning = false;
   }
 
-  _toMenu() {
+  async _toMenu() {
     if (this._finishing) return;
     this._finishing = true;
     this._bgm.pause();
+    // Same as in the game-over, I decided to not save anything, because the game is already cleared
+    const playerId = parseInt(localStorage.getItem(STORAGE.PLAYER_ID), 10);
+    if (Number.isFinite(playerId)) {
+      try {
+        await api.deletePlayer(playerId);
+      } catch (err) {
+        console.warn("Failed to delete player on backend:", err);
+      }
+    }
+    localStorage.removeItem(STORAGE.PLAYER_ID);
+    localStorage.removeItem(STORAGE.USERNAME);
+    localStorage.removeItem(STORAGE.GAME_ID);
+    localStorage.removeItem(STORAGE.MERCHANT_MET);
+
     document.body.style.transition = "opacity 0.6s ease";
     document.body.style.opacity = "0";
     setTimeout(() => {

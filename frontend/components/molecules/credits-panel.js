@@ -8,7 +8,7 @@ class CreditsPanel extends HTMLElement {
             <p><strong>Team:</strong></p>
             <ul>
                 <li>Art &amp; design &amp; music - <a href="https://github.com/AzumiChan">AzumiChan</a></li>
-                <li>Frontend - <a href="https://github.com/Erik-koi">Erik-koi</a></li>
+                <li>Frontend - <a href="https://github.com/Erik-koi">Erik-koi</a> &amp; <a href="https://github.com/AzumiChan">AzumiChan</a></li>
                 <li>Backend - <a href="https://github.com/mhenriksson">Mhenriksson</a></li>
             </ul>
             <div class="developers">

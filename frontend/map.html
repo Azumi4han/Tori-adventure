@@ -7,6 +7,7 @@
       content="width=device-width, initial-scale=1.0, user-scalable=no"
     />
     <title>Scandinavian map</title>
+    <link rel="icon" type="image/png" href="./assets/images/characters/tori/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -126,42 +127,48 @@
     <script type="module" src="js/game.js"></script>
 
     <script>
-      const loadingTexts = [
-       "Valmistetaan lentokone lentämään",
-        "Melkein valmis",
-        "Todella hidas tietokone...",
-        "Erik valitsee oikean värin",
-        "Mikko tekee taikoja backendissä",
-        "Igor piirtää uusia hahmoja",
-        "Yritetään saada arvosana 5)",
-        "Nyt voi pelata"
-      ];
-
-      let i = 0;
-      const textEl = document.getElementById('loadingText');
-      const barEl = document.getElementById('loadingBar');
       const loadingScreen = document.getElementById('mapLoading');
+      if (sessionStorage.getItem('tori.loading_shown') === 'true') {
+        loadingScreen.remove();
+      } else {
+        sessionStorage.setItem('tori.loading_shown', 'true');
 
-      const interval = setInterval(() => {
-        if (textEl && barEl) {
-          textEl.textContent = loadingTexts[i];
-          barEl.style.width = (i + 1) * (100 / loadingTexts.length) + '%';
-          i++;
+        const loadingTexts = [
+        "Valmistetaan lentokone lentämään",
+          "Melkein valmis",
+          "Todella hidas tietokone...",
+          "Erik valitsee oikean värin",
+          "Mikko tekee taikoja backendissä",
+          "Igor piirtää uusia hahmoja",
+          "Yritetään saada arvosana 5)",
+          "Nyt voi pelata"
+        ];
 
-          if (i >= loadingTexts.length) {
-            clearInterval(interval);
+        let i = 0;
+        const textEl = document.getElementById('loadingText');
+        const barEl = document.getElementById('loadingBar');
 
-            setTimeout(() => {
-              if (loadingScreen) {
-                loadingScreen.style.opacity = '0';
-                setTimeout(() => {
-                  loadingScreen.remove();
-                }, 800);
-              }
-            }, 1200);
+        const interval = setInterval(() => {
+          if (textEl && barEl) {
+            textEl.textContent = loadingTexts[i];
+            barEl.style.width = (i + 1) * (100 / loadingTexts.length) + '%';
+            i++;
+
+            if (i >= loadingTexts.length) {
+              clearInterval(interval);
+
+              setTimeout(() => {
+                if (loadingScreen) {
+                  loadingScreen.style.opacity = '0';
+                  setTimeout(() => {
+                    loadingScreen.remove();
+                  }, 800);
+                }
+              }, 1200);
+            }
           }
-        }
-      }, 850);
+        }, 850);
+      }
     </script>
   </body>
 </html>

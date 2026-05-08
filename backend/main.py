@@ -154,7 +154,17 @@ def hint():
         return json.dumps({"error": "not enough coins"}), 400
 
     correct_ident = game.get("current_riddle_answer")
-    correct_name = airport_name(correct_ident) if correct_ident else None
+
+    if not correct_ident:
+        current_ident = airport_ident(game["location"]) if game["location"] else None
+        question, correct_answer = return_question()
+        correct_ident = airport_ident(correct_answer)
+        while correct_ident == current_ident or correct_ident is None:
+            question, correct_answer = return_question()
+            correct_ident = airport_ident(correct_answer)
+        set_current_riddle(game_id, question, correct_ident)
+
+    correct_name = airport_name(correct_ident)
 
     save_game(game_id, game["location"], game["co2_consumed"] + 500,
               game["airplane_budget"], game["total_points"], game["bot_points"])

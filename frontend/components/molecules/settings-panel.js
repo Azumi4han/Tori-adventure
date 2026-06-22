@@ -1,3 +1,5 @@
+import { t, getLang, setLang, SUPPORTED_LANGS, onLangChange } from "../../js/i18n.js";
+
 class ToriSettingsPanel extends HTMLElement {
   static get observedAttributes() {
     return ["volume", "muted", "difficulty"];
@@ -8,28 +10,37 @@ class ToriSettingsPanel extends HTMLElement {
     this._rendered = true;
     this.innerHTML = `
             <label>
-                <span>Music volume</span>
+                <span class="i18n-volume"></span>
                 <input type="range" class="vol" min="0" max="100">
                 <span class="value"></span>
             </label>
             <label>
-                <span>Mute music</span>
+                <span class="i18n-mute"></span>
                 <input type="checkbox" class="mute">
             </label>
             <label>
-                <span>Difficulty</span>
-                <select class="difficulty">
-                    <option value="easy">Easy &middot; 5 riddles</option>
-                    <option value="normal">Normal &middot; 10 riddles</option>
-                    <option value="hard">Hard &middot; 20 riddles</option>
+                <span class="i18n-language"></span>
+                <select class="language">
+                    ${SUPPORTED_LANGS.map((l) => `<option value="${l.code}">${l.label}</option>`).join("")}
                 </select>
             </label>
-            <p class="note">Difficulty applies to your next New Game.</p>
+            <label>
+                <span class="i18n-difficulty"></span>
+                <select class="difficulty">
+                    <option value="easy"></option>
+                    <option value="normal"></option>
+                    <option value="hard"></option>
+                </select>
+            </label>
+            <p class="note"></p>
         `;
     this._vol = this.querySelector(".vol");
     this._val = this.querySelector(".value");
     this._mute = this.querySelector(".mute");
+    this._language = this.querySelector(".language");
     this._difficulty = this.querySelector(".difficulty");
+    this._applyText();
+    this._language.value = getLang();
     this._sync();
 
     this._vol.addEventListener("input", () => {
@@ -52,6 +63,10 @@ class ToriSettingsPanel extends HTMLElement {
       );
     });
 
+    this._language.addEventListener("change", () => {
+      setLang(this._language.value);
+    });
+
     this._difficulty.addEventListener("change", () => {
       this.dispatchEvent(
         new CustomEvent("difficulty-change", {
@@ -60,6 +75,26 @@ class ToriSettingsPanel extends HTMLElement {
         }),
       );
     });
+
+    this._offLang = onLangChange(() => {
+      this._applyText();
+      this._language.value = getLang();
+    });
+  }
+
+  disconnectedCallback() {
+    if (this._offLang) this._offLang();
+  }
+
+  _applyText() {
+    this.querySelector(".i18n-volume").textContent = t("settings_volume");
+    this.querySelector(".i18n-mute").textContent = t("settings_mute");
+    this.querySelector(".i18n-language").textContent = t("settings_language");
+    this.querySelector(".i18n-difficulty").textContent = t("settings_difficulty");
+    this.querySelector(".difficulty option[value='easy']").textContent = t("settings_diff_easy");
+    this.querySelector(".difficulty option[value='normal']").textContent = t("settings_diff_normal");
+    this.querySelector(".difficulty option[value='hard']").textContent = t("settings_diff_hard");
+    this.querySelector(".note").textContent = t("settings_diff_note");
   }
 
   attributeChangedCallback() {

@@ -1,7 +1,9 @@
+import { t } from "../../js/i18n.js";
+
 const SLOT_AVATARS = [
-  { src: "assets/images/characters/tori/tori_happy.PNG", alt: "Tori" },
-  { src: "assets/images/characters/lumi/lumi_smile.PNG", alt: "Lumi" },
-  { src: "assets/images/characters/merchant/merchant_default.PNG", alt: "Merchant" },
+  { src: "assets/images/characters/tori/tori_happy.PNG", key: "char_tori" },
+  { src: "assets/images/characters/lumi/lumi_smile.PNG", key: "char_lumi" },
+  { src: "assets/images/characters/merchant/merchant_default.PNG", key: "char_merchant" },
 ];
 
 class SlotPicker extends HTMLElement {
@@ -18,7 +20,7 @@ class SlotPicker extends HTMLElement {
     this._emptyEl = this.querySelector(".slot-empty");
   }
 
-  setSaves(saves, prompt = "Choose a save:", emptyMsg = "No saved games yet.") {
+  setSaves(saves, prompt = t("slot_choose"), emptyMsg = t("slot_empty")) {
     if (!this._slotsEl) return;
     this._promptEl.textContent = prompt;
     this._slotsEl.innerHTML = "";
@@ -31,21 +33,21 @@ class SlotPicker extends HTMLElement {
 
     saves.forEach((save, idx) => {
       const avatar = SLOT_AVATARS[idx] || SLOT_AVATARS[0];
+      const who = t(avatar.key);
       const card = document.createElement("button");
       card.type = "button";
       card.className = `slot-card slot-${idx + 1}`;
       card.dataset.gameId = save.id;
       const date = save.last_played
-      // Finland time
         ? new Date(save.last_played).toLocaleString("fi-FI")
         : "-";
       const lumiScore = save.bot_points ?? 0;
       card.innerHTML = `
-        <img class="slot-avatar" src="${avatar.src}" alt="${avatar.alt}" />
+        <img class="slot-avatar" src="${avatar.src}" alt="${who}" />
         <span class="slot-info">
-          <span class="slot-num">Slot ${idx + 1} &middot; ${avatar.alt}</span>
+          <span class="slot-num">${t("slot_label_slot")} ${idx + 1} &middot; ${who}</span>
           <span class="slot-loc">${save.location ?? "-"}</span>
-          <span class="slot-stats">You ${save.total_points ?? 0} &middot; Lumi ${lumiScore} &middot; ${save.airplane_budget ?? 0} flights left</span>
+          <span class="slot-stats">${t("rival_you")} ${save.total_points ?? 0} &middot; ${t("char_lumi")} ${lumiScore} &middot; ${save.airplane_budget ?? 0} ${t("slot_flights_left")}</span>
         </span>
         <span class="slot-date">${date}</span>
       `;

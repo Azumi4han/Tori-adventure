@@ -1,4 +1,5 @@
 import { api, STORAGE, DIFFICULTY_FLIGHTS } from "./api.js";
+import { t, onLangChange } from "./i18n.js";
 
 const ROUND_END_DELAY_MS = 1500;
 
@@ -79,7 +80,17 @@ class GameController {
     }
 
     this._dimMarkers();
-    this._showStartBtn("Start");
+    this._showStartBtn("btn_start");
+
+    onLangChange(() => {
+      this._renderHud();
+      if (this.startBtn.classList.contains("visible") && this._startBtnKey) {
+        this.startBtn.textContent = t(this._startBtnKey);
+      }
+      if (this.unlocked && this.currentRiddle) {
+        this.banner.setAttribute("text", t("riddle_" + this.currentRiddle.id));
+      }
+    });
   }
 
   _onShopClick() {
@@ -114,8 +125,9 @@ class GameController {
     }
   }
 
-  _showStartBtn(label) {
-    this.startBtn.textContent = label;
+  _showStartBtn(key) {
+    this._startBtnKey = key;
+    this.startBtn.textContent = t(key);
     this.startBtn.classList.add("visible");
   }
 
@@ -202,7 +214,7 @@ class GameController {
     if (this.shopBtn) {
       const canShop = co2Consumed >= 500;
       this.shopBtn.disabled = !canShop;
-      this.shopBtn.textContent = canShop ? "Visit Tori!" : "Fly a round to unlock tori";     
+      this.shopBtn.textContent = canShop ? t("shop_unlocked") : t("shop_locked");
     }
   }
 
@@ -215,7 +227,7 @@ class GameController {
     // Reuse saved riddle on reload, otherwise fetch a new one
     if (!this.currentRiddle) this.currentRiddle = await api.riddle(this.state.gameId);
 
-    this.banner.setAttribute("text", this.currentRiddle.question);
+    this.banner.setAttribute("text", t("riddle_" + this.currentRiddle.id));
     this.banner.classList.add("active");
     this.banner.startTimer(this.game_settings.riddle_seconds);
     this.unlocked = true;
@@ -272,7 +284,7 @@ class GameController {
         this._renderHud();
         if (this.state.turn > this.state.totalTurns) { this._endGame(); return; }
         this._dimMarkers();
-        this._showStartBtn("Next round");
+        this._showStartBtn("btn_next_round");
       }, ROUND_END_DELAY_MS);
 
     } else {
@@ -299,14 +311,14 @@ class GameController {
             this._renderHud();
             if (this.state.turn > this.state.totalTurns) { this._endGame(); return; }
             this._dimMarkers();
-            this._showStartBtn("Next round");
+            this._showStartBtn("btn_next_round");
           });
         } else {
           this.state.turn++;
           this._renderHud();
           if (this.state.turn > this.state.totalTurns) { this._endGame(); return; }
           this._dimMarkers();
-          this._showStartBtn("Next round");
+          this._showStartBtn("btn_next_round");
         }
       }, ROUND_END_DELAY_MS);
     } 
@@ -406,7 +418,7 @@ class GameController {
 
   _endGame() {
     this.banner.stopTimer();
-    this.banner.setAttribute("text", "Final scores tallied. Heading home!!");
+    this.banner.setAttribute("text", t("game_end_msg"));
     setTimeout(() => {
       const won = this.state.score >= this.state.rivalScore;
       window.location.href = won ? "win.html" : "game-over.html";

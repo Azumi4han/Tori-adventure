@@ -1,17 +1,29 @@
+import { t, onLangChange } from "../../js/i18n.js";
 
-/**
- * Shows Title and subtitle
- */
 class ToriTitleBlock extends HTMLElement {
   connectedCallback() {
     if (this._rendered) return;
     this._rendered = true;
     const title = this.getAttribute("title") ?? "";
-    const subtitle = this.getAttribute("subtitle") ?? "";
+    this._subtitleKey = this.getAttribute("subtitle-key");
+    this._subtitleFallback = this.getAttribute("subtitle") ?? "";
     this.innerHTML = `
             <h1>${title}</h1>
-            <p>${subtitle}</p>
+            <p class="subtitle"></p>
         `;
+    this._subtitleEl = this.querySelector(".subtitle");
+    this._applyText();
+    this._offLang = onLangChange(() => this._applyText());
+  }
+
+  disconnectedCallback() {
+    if (this._offLang) this._offLang();
+  }
+
+  _applyText() {
+    this._subtitleEl.textContent = this._subtitleKey
+      ? t(this._subtitleKey)
+      : this._subtitleFallback;
   }
 }
 

@@ -1,5 +1,6 @@
+import { t, onLangChange } from "../../js/i18n.js";
+
 class ToriStatusPanel extends HTMLElement {
-  // We need to have observer to update values in real time
   static get observedAttributes() {
     return ["turn", "total-turns", "score", "fuel", "fuel-max", "location", "co2-consumed"];
   }
@@ -10,29 +11,46 @@ class ToriStatusPanel extends HTMLElement {
     this.innerHTML = `
       <div class="status-card">
         <div class="status-row">
-          <span class="status-label">Turn</span>
+          <span class="status-label label-turn"></span>
           <span class="status-value turn-value"></span>
         </div>
         <div class="status-row">
-          <span class="status-label">Score</span>
+          <span class="status-label label-score"></span>
           <span class="status-value score-value"></span>
         </div>
         <div class="status-row">
-          <span class="status-label">CO₂ used</span>
+          <span class="status-label label-co2"></span>
           <span class="status-value co2-value"></span>
         </div>
         <div class="status-row fuel-row">
-          <span class="status-label">Fuel</span>
+          <span class="status-label label-fuel"></span>
           <span class="status-value fuel-value"></span>
           <div class="fuel-bar"><div class="fuel-bar-fill"></div></div>
         </div>
         <div class="status-row">
-          <span class="status-label">Location</span>
+          <span class="status-label label-location"></span>
           <span class="status-value location-value"></span>
         </div>
       </div>
     `;
+    this._applyText();
     this._sync();
+    this._offLang = onLangChange(() => {
+      this._applyText();
+      this._sync();
+    });
+  }
+
+  disconnectedCallback() {
+    if (this._offLang) this._offLang();
+  }
+
+  _applyText() {
+    this.querySelector(".label-turn").textContent = t("status_turn");
+    this.querySelector(".label-score").textContent = t("status_score");
+    this.querySelector(".label-co2").textContent = t("status_co2");
+    this.querySelector(".label-fuel").textContent = t("status_fuel");
+    this.querySelector(".label-location").textContent = t("status_location");
   }
 
   attributeChangedCallback() {
@@ -59,7 +77,7 @@ class ToriStatusPanel extends HTMLElement {
 
     co2El.textContent = `${Math.round(co2)} kg`;
     turnEl.textContent = `${turn} / ${total}`;
-    scoreEl.textContent = `${score} pts`;
+    scoreEl.textContent = `${score} ${t("status_pts")}`;
     fuelEl.textContent = `${Math.round(fuel)} / ${Math.round(fuelMax)} kg`;
     const pct = Math.max(0, Math.min(1, fuel / (fuelMax || 1))) * 100;
     fuelFillEl.style.width = `${pct}%`;

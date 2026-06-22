@@ -1,58 +1,21 @@
 import "../molecules/dialog-box.js";
 import "../molecules/character-sprite.js";
 import "../organisms/vn-scene.js";
+import { t, setDocTitle } from "../../js/i18n.js";
 
-// Hardcoded but this will not change in release
 const PAGES = [
-  {
-    character: "tori",
-    expression: "happy",
-    lines: [
-      "Hi there, pilot! I'm Tori!! Welcome aboard!!!",
-      "We fly for the friendly side of the Nordic aviation market.",
-    ],
-  },
-  {
-    character: "tori",
-    expression: "default",
-    lines: [
-      "Each round I'll we will recieve a riddle about a Nordic airport.",
-      "When you are confident in your answer, click the airport on the map to lock in your answer!",
-    ],
-  },
-  {
-    character: "tori",
-    expression: "default",
-    lines: [
-      "Correct answer: full points, your plane heads straight to selected airport.",
-      "Wrong answer: you detour to the real one. The further off you guessed, the more points and fuel you lose.",
-    ],
-  },
-  {
-    character: "tori",
-    expression: "happy",
-    lines: [
-      "Stuck on a riddle? Fly to the Helsinki Tori. There's a merchant there who'll sell you the answer.",
-      "It costs a turn, though. You'll skip the next round to come pick it up.",
-    ],
-  },
-  {
-    character: "lumi",
-    expression: "smile",
-    lines: [
-      "Hmph! So you're the new pilot?",
-      "I'm Lumi. I fly for the rival airline, and I don't miss!!",
-    ],
-  },
+  { character: "tori", expression: "happy", linesKey: "intro_0" },
+  { character: "tori", expression: "default", linesKey: "intro_1" },
+  { character: "tori", expression: "default", linesKey: "intro_2" },
+  { character: "tori", expression: "happy", linesKey: "intro_3" },
+  { character: "lumi", expression: "smile", linesKey: "intro_4" },
   {
     cast: [
       { character: "tori", expression: "default", position: "left" },
       { character: "lumi", expression: "smile", position: "right" },
     ],
     speaker: "tori",
-    lines: [
-      "Lumi and I are competing for the Nordic skies. Whoever scores higher wins the market.",
-    ],
+    linesKey: "intro_5",
   },
   {
     cast: [
@@ -60,17 +23,12 @@ const PAGES = [
       { character: "lumi", expression: "smile", position: "right" },
     ],
     speaker: "lumi",
-    lines: ["Don't bother trying. The skies are mine, heh~"],
+    linesKey: "intro_6",
   },
-  {
-    character: "tori",
-    expression: "happy",
-    lines: [
-      "Don't let her get to you, pilot. Beat her score before your turns run out and we win!",
-      "Now click the map to choose your starting airport. Good luck!",
-    ],
-  },
+  { character: "tori", expression: "happy", linesKey: "intro_7" },
 ];
+
+const linesOf = (page) => t(page.linesKey);
 
 const INTRO_FADE_IN = 1500;
 const PAGE_HIDE = 500;
@@ -88,7 +46,7 @@ function normalizePage(page) {
       },
     ],
     speaker: page.character,
-    lines: page.lines,
+    linesKey: page.linesKey,
   };
 }
 
@@ -119,12 +77,13 @@ class ToriIntroPage extends HTMLElement {
 
     this._tryPlayBgm();
 
+    setDocTitle("title_intro");
     this._applyPage(PAGES[0]);
 
     setTimeout(async () => {
       this._showPage();
       await this._sleep(PAGE_FADE_IN_DELAY);
-      await this._dialog.typeLine(PAGES[0].lines[0], this._arrowFor(0, 0));
+      await this._dialog.typeLine(linesOf(PAGES[0])[0], this._arrowFor(0, 0));
       this._transitioning = false;
     }, INTRO_FADE_IN);
 
@@ -175,7 +134,7 @@ class ToriIntroPage extends HTMLElement {
   }
 
   _arrowFor(pageIdx, lineIdx) {
-    return lineIdx === PAGES[pageIdx].lines.length - 1 ? "page" : "next";
+    return lineIdx === linesOf(PAGES[pageIdx]).length - 1 ? "page" : "next";
   }
 
   _applyPage(rawPage) {
@@ -210,12 +169,12 @@ class ToriIntroPage extends HTMLElement {
     this._transitioning = true;
 
     const page = PAGES[this._pageIdx];
-    const atPageEnd = this._lineIdx >= page.lines.length - 1;
+    const atPageEnd = this._lineIdx >= linesOf(page).length - 1;
 
     if (!atPageEnd) {
       this._lineIdx++;
       await this._dialog.typeLine(
-        page.lines[this._lineIdx],
+        linesOf(page)[this._lineIdx],
         this._arrowFor(this._pageIdx, this._lineIdx),
       );
       this._transitioning = false;
@@ -239,7 +198,7 @@ class ToriIntroPage extends HTMLElement {
     this._showPage();
     await this._sleep(PAGE_FADE_IN_DELAY);
     await this._dialog.typeLine(
-      PAGES[this._pageIdx].lines[0],
+      linesOf(PAGES[this._pageIdx])[0],
       this._arrowFor(this._pageIdx, 0),
     );
     this._transitioning = false;

@@ -2,8 +2,8 @@ import "../atoms/button.js";
 import "../molecules/settings-panel.js";
 import "../molecules/controls-panel.js";
 import "./modal.js";
+import { t, onLangChange } from "../../js/i18n.js";
 
-// Test
 const VOLUME_KEY = "tori.volume";
 const MUTED_KEY = "tori.muted";
 const DEFAULT_VOLUME = 0.5;
@@ -15,25 +15,27 @@ class ToriGameHud extends HTMLElement {
 
     this.innerHTML = `
       <div class="tori-hud-buttons">
-        <button type="button" class="tori-hud-btn" data-action="controls">Controls</button>
-        <button type="button" class="tori-hud-btn" data-action="settings">Settings</button>
-        <button type="button" class="tori-hud-btn" data-action="exit">Exit</button>
+        <button type="button" class="tori-hud-btn" data-action="controls"></button>
+        <button type="button" class="tori-hud-btn" data-action="settings"></button>
+        <button type="button" class="tori-hud-btn" data-action="exit"></button>
       </div>
-      <game-modal id="hud-settings-modal" title="Settings">
+      <game-modal id="hud-settings-modal" title-key="modal_settings">
         <settings-panel></settings-panel>
       </game-modal>
-      <game-modal id="hud-controls-modal" title="Controls">
+      <game-modal id="hud-controls-modal" title-key="modal_controls">
         <controls-panel></controls-panel>
       </game-modal>
-      <game-modal id="hud-exit-modal" title="Quit to main menu?">
-        <p class="tori-hud-confirm-text">Your current run will be lost.</p>
+      <game-modal id="hud-exit-modal" title-key="modal_quit">
+        <p class="tori-hud-confirm-text"></p>
         <div class="tori-hud-confirm-actions">
-          <tori-button data-confirm="cancel">Stay</tori-button>
-          <tori-button data-confirm="quit">Quit</tori-button>
+          <tori-button data-confirm="cancel"></tori-button>
+          <tori-button data-confirm="quit"></tori-button>
         </div>
       </game-modal>
       <audio class="tori-hud-bgm" src="assets/sounds/game_bg.mp3" loop preload="auto"></audio>
     `;
+    this._applyText();
+    this._offLang = onLangChange(() => this._applyText());
 
     this._bgm = this.querySelector(".tori-hud-bgm");
     this._settingsModal = this.querySelector("#hud-settings-modal");
@@ -88,6 +90,24 @@ class ToriGameHud extends HTMLElement {
       document.removeEventListener("pointerdown", this._unlock);
       document.removeEventListener("keydown", this._unlock);
     }
+    if (this._offLang) this._offLang();
+  }
+
+  _applyText() {
+    this.querySelector("[data-action='controls']").textContent = t("modal_controls");
+    this.querySelector("[data-action='settings']").textContent = t("modal_settings");
+    this.querySelector("[data-action='exit']").textContent = t("controls_exit");
+    this.querySelector(".tori-hud-confirm-text").textContent = t("hud_quit_text");
+    this._setBtnLabel("[data-confirm='cancel']", t("hud_stay"));
+    this._setBtnLabel("[data-confirm='quit']", t("hud_quit"));
+  }
+
+  _setBtnLabel(selector, text) {
+    const el = this.querySelector(selector);
+    if (!el) return;
+    const inner = el.querySelector("button");
+    if (inner) inner.textContent = text;
+    else el.textContent = text;
   }
 
   _tryPlayBgm() {

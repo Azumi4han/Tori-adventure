@@ -2,29 +2,17 @@ import "../molecules/dialog-box.js";
 import "../molecules/character-sprite.js";
 import "../organisms/vn-scene.js";
 import { api, STORAGE } from "../../js/api.js";
+import { t, setDocTitle } from "../../js/i18n.js";
 
-// sadly we can't use typescript
 const PAGES = [
-  {
-    background: "helsinki_airport.png",
-    music: "you_win.mp3",
-    character: "tori",
-    expression: "happy",
-    lines: [
-      "Wow, what a flight, pilot!",
-      "Even though we lost the market, that was something else.",
-    ],
-  },
+  { background: "helsinki_airport.png", music: "you_win.mp3", character: "tori", expression: "happy", linesKey: "gameover_0" },
   {
     cast: [
       { character: "tori", expression: "happy", position: "left" },
       { character: "lumi", expression: "smile", position: "right" },
     ],
     speaker: "lumi",
-    lines: [
-      "Heh~ Better luck next time, slowpoke!",
-      "Maybe try not getting lost in your own backyard, hmm?",
-    ],
+    linesKey: "gameover_1",
   },
   {
     cast: [
@@ -32,85 +20,20 @@ const PAGES = [
       { character: "lumi", expression: "smile", position: "right" },
     ],
     speaker: "tori",
-    lines: ["Aww, give us a break, Lumi! It's just a game."],
+    linesKey: "gameover_2",
   },
-  {
-    background: "home.png",
-    music: null,
-    sfxOnEnter: ["knock.mp3"],
-    character: "tori",
-    expression: "happy",
-    lines: [
-      "Hey, sorry I'm late! I had your keys.",
-      "It was open anyway. Heheh.",
-    ],
-  },
-  {
-    character: "tori",
-    expression: "happy",
-    lines: [
-      "You really should lock up, you know?",
-      "Anyone could just walk in. Someone like Lumi, even.",
-    ],
-  },
-  {
-    character: "tori",
-    expression: "happy",
-    lines: [
-      "Anyway! Today was something, wasn't it?",
-      "We were close. So close to taking the market.",
-    ],
-  },
-  {
-    character: "tori",
-    expression: "default",
-    lines: [
-      "…you know, I keep thinking about it.",
-    ],
-  },
-  {
-    character: "tori",
-    expression: "default",
-    lines: [
-      "Thinking about it. Thinking about it.",
-      "Just turning it over and over in my head.",
-    ],
-  },
-  {
-    character: "tori",
-    expression: "empty",
-    music: "you_lost.mp3",
-    lines: ["About what we lost today."],
-  },
-  {
-    character: "tori",
-    expression: "empty",
-    lines: [
-      "Hey… are you listening to me, pilot?",
-      "Do you understand what \"losing the market\" actually means?",
-    ],
-  },
-  {
-    character: "tori",
-    expression: "angry",
-    horror: true,
-    lines: [
-      "Debts. Lawyers. The bank knocking on my door.",
-      "Everything I built - gone. Because of you.",
-    ],
-  },
-  {
-    character: "tori",
-    expression: "angry",
-    horror: true,
-    endStep: "kill",
-    lines: [
-      "I trusted you with the controls.",
-      "And you handed it all to her.",
-      "I think it's time we ended this little arrangement.",
-    ],
-  },
+  { background: "home.png", music: null, sfxOnEnter: ["knock.mp3"], character: "tori", expression: "happy", linesKey: "gameover_3" },
+  { character: "tori", expression: "happy", linesKey: "gameover_4" },
+  { character: "tori", expression: "happy", linesKey: "gameover_5" },
+  { character: "tori", expression: "default", linesKey: "gameover_6" },
+  { character: "tori", expression: "default", linesKey: "gameover_7" },
+  { character: "tori", expression: "empty", music: "you_lost.mp3", linesKey: "gameover_8" },
+  { character: "tori", expression: "empty", linesKey: "gameover_9" },
+  { character: "tori", expression: "angry", horror: true, linesKey: "gameover_10" },
+  { character: "tori", expression: "angry", horror: true, endStep: "kill", linesKey: "gameover_11" },
 ];
+
+const linesOf = (page) => t(page.linesKey);
 
 const INTRO_FADE_IN = 1400;
 const PAGE_HIDE = 500;
@@ -134,7 +57,7 @@ function normalizePage(page) {
       },
     ],
     speaker: page.character,
-    lines: page.lines,
+    linesKey: page.linesKey,
     horror: page.horror,
     background: page.background,
     music: page.music,
@@ -151,6 +74,7 @@ class ToriGameOverPage extends HTMLElement {
     this._lineIdx = 0;
     this._transitioning = true;
     this._horrorActive = false;
+    setDocTitle("title_gameover");
 
     const firstBg = PAGES[0].background ?? "helsinki_airport.png";
     this.innerHTML = `
@@ -167,11 +91,11 @@ class ToriGameOverPage extends HTMLElement {
       <div class="tori-final-blackout">
         <div class="tori-credits">
           <h1>Tori Adventure</h1>
-          <p class="tori-credits-line">art &amp; writing - AzumiChan</p>
-          <p class="tori-credits-line">frontend - Erik-koi</p>
-          <p class="tori-credits-line">backend - Mhenriksson</p>
-          <p class="tori-credits-tag">Press exit, if you can.</p>
-          <button type="button" class="tori-credits-exit" data-action="exit">Exit</button>
+          <p class="tori-credits-line">${t("gameover_credits_art")} - AzumiChan</p>
+          <p class="tori-credits-line">${t("gameover_credits_frontend")} - Erik-koi</p>
+          <p class="tori-credits-line">${t("gameover_credits_backend")} - Mhenriksson</p>
+          <p class="tori-credits-tag">${t("gameover_credits_tag")}</p>
+          <button type="button" class="tori-credits-exit" data-action="exit">${t("gameover_credits_exit")}</button>
         </div>
       </div>
       <audio class="tori-ending-bgm" preload="auto"></audio>
@@ -197,7 +121,7 @@ class ToriGameOverPage extends HTMLElement {
     setTimeout(async () => {
       this._showPage();
       await this._sleep(PAGE_FADE_IN_DELAY);
-      await this._dialog.typeLine(PAGES[0].lines[0], this._arrowFor(0, 0));
+      await this._dialog.typeLine(linesOf(PAGES[0])[0], this._arrowFor(0, 0));
       this._transitioning = false;
     }, INTRO_FADE_IN);
 
@@ -232,7 +156,7 @@ class ToriGameOverPage extends HTMLElement {
   }
 
   _arrowFor(pageIdx, lineIdx) {
-    return lineIdx === PAGES[pageIdx].lines.length - 1 ? "page" : "next";
+    return lineIdx === linesOf(PAGES[pageIdx]).length - 1 ? "page" : "next";
   }
 
   _applyPage(rawPage) {
@@ -357,12 +281,12 @@ class ToriGameOverPage extends HTMLElement {
     this._transitioning = true;
 
     const page = PAGES[this._pageIdx];
-    const atPageEnd = this._lineIdx >= page.lines.length - 1;
+    const atPageEnd = this._lineIdx >= linesOf(page).length - 1;
 
     if (!atPageEnd) {
       this._lineIdx++;
       await this._dialog.typeLine(
-        page.lines[this._lineIdx],
+        linesOf(page)[this._lineIdx],
         this._arrowFor(this._pageIdx, this._lineIdx),
       );
       this._transitioning = false;
@@ -403,7 +327,7 @@ class ToriGameOverPage extends HTMLElement {
     this._dialog.clear();
     this._showPage();
     await this._sleep(PAGE_FADE_IN_DELAY);
-    await this._dialog.typeLine(nextPage.lines[0], this._arrowFor(this._pageIdx, 0));
+    await this._dialog.typeLine(linesOf(nextPage)[0], this._arrowFor(this._pageIdx, 0));
     this._transitioning = false;
   }
 

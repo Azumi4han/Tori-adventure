@@ -1,10 +1,16 @@
+import { t, onLangChange } from "../../js/i18n.js";
+
 class ToriMenuItem extends HTMLElement {
   connectedCallback() {
     if (this._rendered) return;
     this._rendered = true;
-    const label = this.textContent.trim();
-    this.innerHTML = `<button type="button">${label}</button>`;
-    this.querySelector("button").addEventListener("click", () => {
+    this._key = this.getAttribute("key");
+    const fallback = this.textContent.trim();
+    this.innerHTML = `<button type="button"></button>`;
+    this._btn = this.querySelector("button");
+    this._fallback = fallback;
+    this._applyText();
+    this._btn.addEventListener("click", () => {
       this.dispatchEvent(
         new CustomEvent("menu-select", {
           bubbles: true,
@@ -12,6 +18,15 @@ class ToriMenuItem extends HTMLElement {
         }),
       );
     });
+    this._offLang = onLangChange(() => this._applyText());
+  }
+
+  disconnectedCallback() {
+    if (this._offLang) this._offLang();
+  }
+
+  _applyText() {
+    this._btn.textContent = this._key ? t(this._key) : this._fallback;
   }
 }
 

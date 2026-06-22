@@ -3,12 +3,12 @@ import "../molecules/menu-item.js";
 import "../molecules/settings-panel.js";
 import "../molecules/credits-panel.js";
 import "../molecules/controls-panel.js";
-import "../molecules/login-panel.js";
 import "../molecules/slot-picker.js";
 import "../organisms/title-block.js";
 import "../organisms/main-menu.js";
 import "../organisms/modal.js";
-import { api, STORAGE, DIFFICULTY_FLIGHTS } from "../../js/api.js";
+import { api, ensurePlayer, STORAGE, DIFFICULTY_FLIGHTS } from "../../js/api.js";
+import { t, setDocTitle } from "../../js/i18n.js";
 
 const VOLUME_KEY = "tori.volume";
 const MUTED_KEY = "tori.muted";
@@ -22,35 +22,31 @@ class ToriWelcomePage extends HTMLElement {
     if (this._rendered) return;
     this._rendered = true;
     this.innerHTML = `
-      <title-block title="Tori Adventure" subtitle="A Scandinavian Sky Riddle"></title-block>
+      <title-block title="Tori Adventure" subtitle-key="subtitle"></title-block>
       <main-menu>
-        <menu-item action="new-game">New Game</menu-item>
-        <menu-item action="continue">Continue</menu-item>
-        <menu-item action="controls">Controls</menu-item>
-        <menu-item action="credits">Credits</menu-item>
-        <menu-item action="settings">Settings</menu-item>
+        <menu-item action="new-game" key="menu_new_game"></menu-item>
+        <menu-item action="continue" key="menu_continue"></menu-item>
+        <menu-item action="controls" key="menu_controls"></menu-item>
+        <menu-item action="credits" key="menu_credits"></menu-item>
+        <menu-item action="settings" key="menu_settings"></menu-item>
       </main-menu>
-      <game-modal id="login-modal" title="Pilot login" locked>
-        <login-panel></login-panel>
-      </game-modal>
-      <game-modal id="picker-modal" title="Saves">
+      <game-modal id="picker-modal" title-key="modal_saves">
         <slot-picker></slot-picker>
       </game-modal>
-      <game-modal id="credits-modal" title="Credits">
+      <game-modal id="credits-modal" title-key="modal_credits">
         <credits-panel></credits-panel>
       </game-modal>
-      <game-modal id="controls-modal" title="Controls">
+      <game-modal id="controls-modal" title-key="modal_controls">
         <controls-panel></controls-panel>
       </game-modal>
-      <game-modal id="settings-modal" title="Settings">
+      <game-modal id="settings-modal" title-key="modal_settings">
         <settings-panel></settings-panel>
       </game-modal>
       <audio id="bgm" src="assets/sounds/main_screen.mp3" loop preload="auto"></audio>
     `;
+    setDocTitle("title_index");
 
     this._bgm = this.querySelector("#bgm");
-    this._loginModal = this.querySelector("#login-modal");
-    this._loginPanel = this._loginModal.querySelector("login-panel");
     this._pickerModal = this.querySelector("#picker-modal");
     this._slotPicker = this._pickerModal.querySelector("slot-picker");
     this._creditsModal = this.querySelector("#credits-modal");
@@ -61,9 +57,9 @@ class ToriWelcomePage extends HTMLElement {
       "settings-panel",
     );
 
+    ensurePlayer();
     this._initAudio();
     this._setupEvents();
-    this._maybeShowLogin();
   }
 
   _initAudio() {
@@ -93,24 +89,6 @@ class ToriWelcomePage extends HTMLElement {
       this._handleAction(e.detail.action),
     );
 
-    this._loginPanel.addEventListener("login-submit", async (e) => {
-      const { username, password } = e.detail;
-      try {
-        const data = await api.login(username, password);
-        localStorage.setItem(STORAGE.PLAYER_ID, String(data.player_id));
-        localStorage.setItem(STORAGE.USERNAME, username);
-        this._loginPanel.setError("");
-        this._loginModal.removeAttribute("locked");
-        this._loginModal.close();
-      } catch (err) {
-        const msg =
-          err.payload && err.payload.error === "wrong password"
-            ? "Wrong passphrase for that callsign."
-            : err.message || "Login failed. Is the backend running on :8000?";
-        this._loginPanel.setError(msg);
-      }
-    });
-
     this._slotPicker.addEventListener("slot-pick", (e) => {
       if (this._currentSlotHandler) this._currentSlotHandler(e.detail);
     });
@@ -133,30 +111,10 @@ class ToriWelcomePage extends HTMLElement {
     });
   }
 
-  _maybeShowLogin() {
-    const playerId = localStorage.getItem(STORAGE.PLAYER_ID);
-    if (!playerId) {
-      this._loginModal.setAttribute("locked", "");
-      this._loginModal.open();
-      setTimeout(() => this._loginPanel.focus(), 60);
-    }
-  }
-
-  _requireLogin() {
-    if (!localStorage.getItem(STORAGE.PLAYER_ID)) {
-      this._maybeShowLogin();
-      return false;
-    }
-    return true;
-  }
-
   async _handleAction(action) {
     if (action === "new-game") {
-      if (!this._requireLogin()) return;
       await this._handleNewGame();
     } else if (action === "continue") {
-      if (!this._requireLogin()) return;
-      // console.log("continue")
       await this._handleContinue();
     } else if (action === "controls") {
       this._controlsModal.open();
@@ -173,15 +131,12 @@ class ToriWelcomePage extends HTMLElement {
     try {
       saves = await api.getSaves(playerId);
     } catch (err) {
-      this._showError("Could not reach server. Is the backend running on :8000?");
+      this._showError(t("err_new_game"));
       return;
     }
     if (saves.length >= MAX_SAVES) {
-      this._pickerModal.setAttribute("title", "Slots full");
-      this._slotPicker.setSaves(
-        saves,
-        "All 3 slots are full. Pick one to overwrite with a new game:",
-      );
+      this._pickerModal.setAttribute("title-key", "modal_slots_full");
+      this._slotPicker.setSaves(saves, t("slot_full"), t("slot_empty"));
       this._currentSlotHandler = async ({ gameId }) => {
         this._pickerModal.close();
         try {
@@ -190,7 +145,7 @@ class ToriWelcomePage extends HTMLElement {
           localStorage.setItem(STORAGE.GAME_ID, String(game.id));
           this._runStartSequence("intro.html");
         } catch (err) {
-          this._showError(err.message || "Could not start new game.");
+          this._showError(t("err_new_game"));
         }
       };
       this._pickerModal.open();
@@ -216,11 +171,11 @@ class ToriWelcomePage extends HTMLElement {
     try {
       saves = await api.getSaves(playerId);
     } catch (err) {
-      this._showError("Could not reach server, check your internet connection");
+      this._showError(t("err_load_saves"));
       return;
     }
-    this._pickerModal.setAttribute("title", "Continue");
-    this._slotPicker.setSaves(saves, "Choose a save to continue:");
+    this._pickerModal.setAttribute("title-key", "modal_continue");
+    this._slotPicker.setSaves(saves, t("slot_continue"), t("slot_empty"));
     this._currentSlotHandler = ({ gameId }) => {
       this._pickerModal.close();
       localStorage.setItem(STORAGE.GAME_ID, String(gameId));

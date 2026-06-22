@@ -2,41 +2,21 @@ import "../molecules/dialog-box.js";
 import "../molecules/character-sprite.js";
 import "../organisms/vn-scene.js";
 import { api, STORAGE } from "../../js/api.js";
+import { t, setDocTitle } from "../../js/i18n.js";
+
+const DUO = [
+  { character: "tori", expression: "happy", position: "left" },
+  { character: "lumi", expression: "cry", position: "right" },
+];
 
 const PAGES = [
-  {
-    character: "tori",
-    expression: "happy",
-    lines: [
-      "We did it, pilot!",
-      "Our airline took the Nordic skies, Lumi's company can pack it up!!",
-    ],
-  },
-  {
-    cast: [
-      { character: "tori", expression: "happy", position: "left" },
-      { character: "lumi", expression: "cry", position: "right" },
-    ],
-    speaker: "lumi",
-    lines: ["This isn't fair! I demand a rematch!"],
-  },
-  {
-    cast: [
-      { character: "tori", expression: "happy", position: "left" },
-      { character: "lumi", expression: "cry", position: "right" },
-    ],
-    speaker: "tori",
-    lines: ["Anytime, Lumi. Anytime."],
-  },
-  {
-    cast: [
-      { character: "tori", expression: "happy", position: "left" },
-      { character: "lumi", expression: "cry", position: "right" },
-    ],
-    speaker: "tori",
-    lines: ["Thanks for flying with us. The market is yours, captain!!"],
-  },
+  { character: "tori", expression: "happy", linesKey: "win_0" },
+  { cast: DUO, speaker: "lumi", linesKey: "win_1" },
+  { cast: DUO, speaker: "tori", linesKey: "win_2" },
+  { cast: DUO, speaker: "tori", linesKey: "win_3" },
 ];
+
+const linesOf = (page) => t(page.linesKey);
 
 const INTRO_FADE_IN = 1200;
 const PAGE_HIDE = 500;
@@ -54,7 +34,7 @@ function normalizePage(page) {
       },
     ],
     speaker: page.character,
-    lines: page.lines,
+    linesKey: page.linesKey,
   };
 }
 
@@ -73,10 +53,11 @@ class ToriWinPage extends HTMLElement {
         <tori-dialog-box></tori-dialog-box>
       </tori-vn-scene>
       <div class="tori-ending-actions">
-        <button type="button" class="tori-ending-btn" data-action="menu">Main menu</button>
+        <button type="button" class="tori-ending-btn" data-action="menu">${t("ending_menu")}</button>
       </div>
       <audio class="tori-ending-bgm" src="assets/sounds/you_win.mp3" loop preload="auto"></audio>
     `;
+    setDocTitle("title_win");
 
     this._scene = this.querySelector("tori-vn-scene");
     this._spriteLeft = this.querySelector(".slot-left");
@@ -93,7 +74,7 @@ class ToriWinPage extends HTMLElement {
     setTimeout(async () => {
       this._showPage();
       await this._sleep(PAGE_FADE_IN_DELAY);
-      await this._dialog.typeLine(PAGES[0].lines[0], this._arrowFor(0, 0));
+      await this._dialog.typeLine(linesOf(PAGES[0])[0], this._arrowFor(0, 0));
       this._transitioning = false;
     }, INTRO_FADE_IN);
 
@@ -141,7 +122,7 @@ class ToriWinPage extends HTMLElement {
   }
 
   _arrowFor(pageIdx, lineIdx) {
-    return lineIdx === PAGES[pageIdx].lines.length - 1 ? "page" : "next";
+    return lineIdx === linesOf(PAGES[pageIdx]).length - 1 ? "page" : "next";
   }
 
   _applyPage(rawPage) {
@@ -176,12 +157,12 @@ class ToriWinPage extends HTMLElement {
     this._transitioning = true;
 
     const page = PAGES[this._pageIdx];
-    const atPageEnd = this._lineIdx >= page.lines.length - 1;
+    const atPageEnd = this._lineIdx >= linesOf(page).length - 1;
 
     if (!atPageEnd) {
       this._lineIdx++;
       await this._dialog.typeLine(
-        page.lines[this._lineIdx],
+        linesOf(page)[this._lineIdx],
         this._arrowFor(this._pageIdx, this._lineIdx),
       );
       this._transitioning = false;
@@ -205,7 +186,7 @@ class ToriWinPage extends HTMLElement {
     this._showPage();
     await this._sleep(PAGE_FADE_IN_DELAY);
     await this._dialog.typeLine(
-      PAGES[this._pageIdx].lines[0],
+      linesOf(PAGES[this._pageIdx])[0],
       this._arrowFor(this._pageIdx, 0),
     );
     this._transitioning = false;

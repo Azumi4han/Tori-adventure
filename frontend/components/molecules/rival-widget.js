@@ -1,3 +1,5 @@
+import { t, onLangChange } from "../../js/i18n.js";
+
 class ToriRivalWidget extends HTMLElement {
   static get observedAttributes() {
     return ["you-score", "rival-score", "you-name", "rival-name"];
@@ -13,7 +15,7 @@ class ToriRivalWidget extends HTMLElement {
             <span class="rival-name you-name"></span>
             <span class="rival-score you-score"></span>
           </span>
-          <span class="rival-vs">vs</span>
+          <span class="rival-vs"></span>
           <span class="rival-side them-side">
             <span class="rival-name them-name"></span>
             <span class="rival-score them-score"></span>
@@ -26,6 +28,11 @@ class ToriRivalWidget extends HTMLElement {
       </div>
     `;
     this._sync();
+    this._offLang = onLangChange(() => this._sync());
+  }
+
+  disconnectedCallback() {
+    if (this._offLang) this._offLang();
   }
 
   attributeChangedCallback() {
@@ -34,11 +41,9 @@ class ToriRivalWidget extends HTMLElement {
 
   _sync() {
     if (!this._rendered) return;
-    const youName =
-      this.getAttribute("you-name") ||
-      localStorage.getItem("tori.username") ||
-      "You";
-    const rivalName = this.getAttribute("rival-name") ?? "Lumi";
+    this.querySelector(".rival-vs").textContent = t("rival_vs");
+    const youName = this.getAttribute("you-name") || t("rival_you");
+    const rivalName = this.getAttribute("rival-name") || t("char_lumi");
     const youScore = parseInt(this.getAttribute("you-score") ?? "0", 10);
     const rivalScore = parseInt(this.getAttribute("rival-score") ?? "0", 10);
 

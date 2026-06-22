@@ -1,3 +1,5 @@
+import { t, onLangChange } from "../../js/i18n.js";
+
 class ToriRiddleBanner extends HTMLElement {
   static get observedAttributes() {
     return ["text", "label"];
@@ -18,6 +20,11 @@ class ToriRiddleBanner extends HTMLElement {
     this._timerFill = this.querySelector(".riddle-timer-fill");
     this._timerTrack = this.querySelector(".riddle-timer-track");
     this._sync();
+    this._offLang = onLangChange(() => this._sync());
+  }
+
+  disconnectedCallback() {
+    if (this._offLang) this._offLang();
   }
 
   attributeChangedCallback() {
@@ -26,10 +33,9 @@ class ToriRiddleBanner extends HTMLElement {
 
   _sync() {
     if (!this._textEl) return;
-    this._labelEl.textContent = this.getAttribute("label") ?? "Riddle";
+    this._labelEl.textContent = this.getAttribute("label") ?? t("riddle_label");
     this._textEl.textContent =
-      this.getAttribute("text") ??
-      "The riddle for this round will appear here.";
+      this.getAttribute("text") ?? t("riddle_placeholder");
   }
 
   startTimer(seconds) {

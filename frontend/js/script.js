@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { AIRPORTS as airports } from './data.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x071a3b);
@@ -144,30 +145,6 @@ const cityCoords = {
 };
 
 
-//I belive its all right)))
-const airports = [
-    { name: "Reykjavik",  x: -3.28, z: -3.02, fullName: "Reykjavik Airport",           country: "Iceland" },
-    { name: "Bergen",     x: -3.7,  z: -0.1,  fullName: "Bergen Airport, Flesland",     country: "Norway" },
-    { name: "Trondheim",  x: -2.4,  z: -1.0,  fullName: "Trondheim Airport, Værnes",    country: "Norway" },
-    { name: "Stavanger",  x: -3.79, z: 0.4,   fullName: "Stavanger Airport, Sola",      country: "Norway" },
-    { name: "Tromsø",     x: -0.2,  z: -3.0,  fullName: "Tromsø Airport, Langnes",      country: "Norway" },
-    { name: "Oslo",       x: -2.56, z: 0.25,  fullName: "Oslo Airport, Gardermoen",     country: "Norway" },
-    { name: "Malmö",      x: -2.23, z: 1.9,   fullName: "Malmö Sturup Airport",         country: "Sweden" },
-    { name: "Umeå",       x: -0.2,  z: -1.04, fullName: "Umeå Airport",                 country: "Sweden" },
-    { name: "Kiruna",     x: -0.26, z: -2.6,  fullName: "Kiruna Airport",               country: "Sweden" },
-    { name: "Gothenburg", x: -2.4,  z: 1.06,  fullName: "Gothenburg-Landvetter Airport",country: "Sweden" },
-    { name: "Stockholm",  x: -0.80, z: 0.60,  fullName: "Stockholm-Arlanda Airport",    country: "Sweden" },
-    { name: "Rovaniemi",  x: 0.90,  z: -2.00, fullName: "Rovaniemi Airport",            country: "Finland" },
-    { name: "Oulu",       x: 0.66,  z: -1.44, fullName: "Oulu Airport",                 country: "Finland" },
-    { name: "Tampere",    x: 0.38,  z: -0.18, fullName: "Tampere-Pirkkala Airport",     country: "Finland" },
-    { name: "Turku",      x: 0.12,  z: 0.08,  fullName: "Turku Airport",                country: "Finland" },
-    { name: "Helsinki",   x: 0.74,  z: 0.20,  fullName: "Helsinki Vantaa Airport",      country: "Finland" },
-    { name: "Tallinn",    x: 0.75,  z: 0.50,  fullName: "Lennart Meri Tallinn Airport", country: "Estonia" },
-    { name: "Kopenhagen", x: -2.5,  z: 1.7,   fullName: "Copenhagen Kastrup Airport",   country: "Denmark" },
-    { name: "Alborg",     x: -2.85, z: 1.2,   fullName: "Aalborg Airport",              country: "Denmark" },
-    { name: "Riga",       x: 0.55,  z: 1.35,  fullName: "Riga International Airport",   country: "Latvia" } // only Igor can delete this city if he want, beacose its not in scandinavia xD
-];
-
 window.toriAirports = airports;
 
 const markerObjects = [];
@@ -191,7 +168,6 @@ function applyHintMarker() {
     marker.scale.set(1.6, 1.6, 1.6);
     window._toriHintMarker = marker;
 }
-// Erik sry if this is incorrect place, but anyway who cares
 applyHintMarker();
 
 airports.forEach(airport => {
@@ -213,7 +189,6 @@ airports.forEach(airport => {
     mapGroup.add(marker);
     markerObjects.push(marker);
 
-    // I like this colors , Igor dont change pls <3
     const div = document.createElement('div');
     div.textContent = `${airport.name} `;
     div.style.cssText = 'color:#fff;font-size:12px;font-weight:bold;text-shadow:1px 1px 0 #000;background:rgba(0,0,0,0.7);padding:2px 8px;border-radius:24px;border-left:4px solid #32e4a8;border-right:4px solid #acd80c;white-space:nowrap;backdrop-filter:blur(4px);';
@@ -249,7 +224,6 @@ window.addEventListener('mousemove', (event) => {
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
-// part of code what Igor will change alot
 // Nah bro, I'm too lazy for this rocket sience
 // lol, nevermind
 window.addEventListener('click', (event) => {
@@ -478,5 +452,3 @@ window.addEventListener('resize', () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     labelRenderer.setSize(window.innerWidth, window.innerHeight);
 });
-
-console.log('special message for Igor from Erik: xD');

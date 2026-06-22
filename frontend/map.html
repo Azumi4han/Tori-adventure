@@ -77,11 +77,9 @@
       </div>
     </div>
 
-    <div id="controls-hint">
-      your current location glows gold - click any other airport to fly there as your answer
-    </div>
+    <div id="controls-hint"></div>
 
-    <tori-riddle-banner label="Riddle"></tori-riddle-banner>
+    <tori-riddle-banner></tori-riddle-banner>
     <tori-status-panel
       turn="1"
       total-turns="5"
@@ -93,14 +91,13 @@
 
     <button type="button" id="tori-shop-btn">
       <span class="tori-shop-icon">⚑</span>
-      <span class="tori-shop-label">Helsinki Tori</span>
-      <span class="tori-shop-sub">Buy a hint &middot; 1 turn</span>
+      <span class="tori-shop-label"></span>
+      <span class="tori-shop-sub"></span>
     </button>
 
     <tori-rival-widget
       you-score="0"
       rival-score="0"
-      rival-name="Lumi"
     ></tori-rival-widget>
 
     <tori-lumi-reaction></tori-lumi-reaction>
@@ -126,23 +123,29 @@
     <script type="module" src="js/script.js"></script>
     <script type="module" src="js/game.js"></script>
 
-    <script>
+    <script type="module">
+      import { t, onLangChange } from "./js/i18n.js";
+
+      document.title = t("title_map");
+
+      const applyStatic = () => {
+        const hint = document.getElementById("controls-hint");
+        if (hint) hint.textContent = t("controls_hint");
+        const label = document.querySelector(".tori-shop-label");
+        if (label) label.textContent = t("shopbtn_label");
+        const sub = document.querySelector(".tori-shop-sub");
+        if (sub) sub.textContent = t("shopbtn_sub");
+      };
+      applyStatic();
+      onLangChange(applyStatic);
+
       const loadingScreen = document.getElementById('mapLoading');
       if (sessionStorage.getItem('tori.loading_shown') === 'true') {
         loadingScreen.remove();
       } else {
         sessionStorage.setItem('tori.loading_shown', 'true');
 
-        const loadingTexts = [
-        "Valmistetaan lentokone lentämään",
-          "Melkein valmis",
-          "Todella hidas tietokone...",
-          "Erik valitsee oikean värin",
-          "Mikko tekee taikoja backendissä",
-          "Igor piirtää uusia hahmoja",
-          "Yritetään saada arvosana 5)",
-          "Nyt voi pelata"
-        ];
+        const loadingTexts = t("loading");
 
         let i = 0;
         const textEl = document.getElementById('loadingText');
